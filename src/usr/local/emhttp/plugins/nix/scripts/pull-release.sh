@@ -3,11 +3,11 @@
 # Runs from cron every 10 minutes (see install.sh). Nothing here starts or stops the VM.
 # Env (tests and overrides):
 #   NIX_PULL_SOURCE  directory with latest.json, nix.plg and the .txz (test mode; no network)
-#   NIX_PULL_API     release API base (default: GitHub, seeinlab/nix-plugin)
+#   NIX_PULL_API     release API base (default: GitHub, seeinlab/unraid-nix-plugin)
 #   NIX_PLUGIN_CMD   plugin command (default: Unraid's plugin CLI)
 #   NIX_STATE        folder for the installed version and the log (default: flash)
 set -uo pipefail
-API=${NIX_PULL_API:-https://api.github.com/repos/seeinlab/nix-plugin}
+API=${NIX_PULL_API:-https://api.github.com/repos/seeinlab/unraid-nix-plugin}
 PLUGIN_CMD=${NIX_PLUGIN_CMD:-/usr/local/emhttp/plugins/dynamix.plugin.manager/scripts/plugin}
 STATE=${NIX_STATE:-/boot/config/plugins/nix}
 work=$(mktemp -d /tmp/nix-pull.XXXX)
@@ -30,7 +30,7 @@ installed=$(cat "$STATE/installed.version" 2>/dev/null || true)
 if [ "$installed" = "$version" ]; then log "nix $version already installed"; exit 0; fi
 
 # 3. fetch .plg and package
-base=${NIX_PULL_BASE:-https://github.com/seeinlab/nix-plugin/releases/download/$tag}
+base=${NIX_PULL_BASE:-https://github.com/seeinlab/unraid-nix-plugin/releases/download/$tag}
 if [ -n "${NIX_PULL_SOURCE:-}" ]; then
   cp "$NIX_PULL_SOURCE/nix.plg" "$work/nix.plg" && cp "$NIX_PULL_SOURCE/nix-$version-x86_64-1.txz" "$work/" || { log "source files missing"; exit 1; }
 else
