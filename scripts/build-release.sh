@@ -3,8 +3,8 @@
 # Output: dist/release/ with the files and SHA256SUMS. Nothing is uploaded here.
 set -euo pipefail
 VERSION=${1:?usage: build-release.sh <version> [guest-flake-dir]}
-GUEST=${2:-$here/guest}   # the guest flake (default: guest/ in this repo)
 here=$(cd "$(dirname "$0")/.." && pwd)
+GUEST=${2:-$here/guest}   # the guest flake (default: guest/ in this repo)
 out="$here/dist/release"
 rm -rf "$out"; mkdir -p "$out"
 
