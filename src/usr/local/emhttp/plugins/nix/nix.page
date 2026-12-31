@@ -1,0 +1,59 @@
+Menu="OtherSettings"
+Title="Nix"
+Icon="nixos.png"
+Tag="cube"
+---
+<?php
+require_once '/usr/local/emhttp/plugins/nix/include/nix.php';
+$cfg = nix_load();
+// Running = the pid in the run folder is alive and is cloud-hypervisor. pgrep -f would match its own shell.
+$chpid = (int)@file_get_contents('/var/run/nix/ch.pid');
+$running = $chpid > 0 && is_file("/proc/$chpid/cmdline") && strpos((string)@file_get_contents("/proc/$chpid/cmdline"), 'cloud-hypervisor') !== false;
+$var = @parse_ini_file('/var/local/emhttp/var.ini');
+$csrf = is_array($var) ? ($var['csrf_token'] ?? '') : '';
+$status = @file_get_contents('/mnt/user/system/nix/state/comin/status.txt') ?: '(no status yet)';
+$flash = [];
+if (isset($_GET['saved'])) $flash[] = 'Settings saved. They apply the next time the VM starts.';
+if (isset($_GET['started'])) $flash[] = 'Start requested. Check the log below.';
+if (isset($_GET['stopped'])) $flash[] = 'Stop requested. It waits for the guest to power off.';
+function h($v) { return htmlspecialchars((string)$v); }
+function field($name, $label, $cfg, $hint = '') {
+  return "<tr><th>$label</th><td><input name='$name' value='" . h($cfg[$name]) . "'> <small>" . h($hint) . "</small></td></tr>";
+}
+?>
+<?php foreach ($flash as $m): ?><p><b><?= h($m) ?></b></p><?php endforeach; ?>
+<h3>Status</h3>
+<table>
+<tr><th>Nix</th><td><?= $running ? 'running' : 'stopped' ?></td></tr>
+<tr><th>Plugin folder</th><td>/mnt/user/system/nix</td></tr>
+</table>
+<form method="post" action="/plugins/nix/include/action.php" style="display:inline">
+  <input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+  <button name="action" value="start" <?= $running ? 'disabled' : '' ?>>Start Nix</button>
+  <button name="action" value="stop" <?= $running ? '' : 'disabled' ?>>Stop Nix</button>
+</form>
+
+<h3>Settings</h3>
+<form method="post" action="/plugins/nix/include/save.php">
+<input type="hidden" name="csrf_token" value="<?= h($csrf) ?>">
+<table>
+<tr><th>Autostart on array start</th><td>
+  <select name="AUTOSTART"><option value="no" <?= $cfg['AUTOSTART']==='no'?'selected':'' ?>>no</option><option value="yes" <?= $cfg['AUTOSTART']==='yes'?'selected':'' ?>>yes</option></select>
+  <small>Off until the owner has tested start and stop at the console.</small></td></tr>
+<?= field('RAM_MB', 'Guest RAM (MB)', $cfg, '2048 to 8192; 4096 is the tested value') ?>
+<?= field('CPUS', 'vCPUs', $cfg, '1 to 16 (host has 20 logical CPUs)') ?>
+<?= field('BALLOON_MB', 'Balloon (MB given back to the host)', $cfg, 'at most RAM minus 2048') ?>
+<?= field('CPU_AFFINITY', 'CPU pinning', $cfg, 'e.g. 0@[0,1],1@[2,3]; empty = not pinned (not tested yet)') ?>
+<?= field('STOP_TIMEOUT', 'Stop timeout (s)', $cfg, '30 to 600') ?>
+<?= field('REPO_URL', 'GitOps repository URL', $cfg, 'file:// or ssh:// or https://') ?>
+<?= field('REPO_BRANCH', 'Branch', $cfg, 'main') ?>
+<?= field('REPO_SUBDIR', 'Folder of this host in the repo', $cfg, 'e.g. unraid; empty = whole repo') ?>
+<?= field('REPO_AUTH_FILE', 'Repository auth file', $cfg, 'path under /boot/config/plugins/nix/; the secret stays in that file') ?>
+</table>
+<p><button type="submit">Save settings</button></p>
+</form>
+
+<h3>Nix Guest status (last written by the guest)</h3>
+<pre><?= h(substr($status, 0, 4000)) ?></pre>
+<h3>Log</h3>
+<pre><?= h(@file_get_contents('/mnt/user/system/nix/log/ui.log') ?: '(no log yet)') ?></pre>

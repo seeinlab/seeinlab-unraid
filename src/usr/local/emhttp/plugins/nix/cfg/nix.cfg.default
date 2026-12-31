@@ -1,0 +1,19 @@
+# nix plugin settings. Installed once to /boot/config/plugins/nix/nix.cfg; never overwritten on upgrade.
+NIX_HOME=/mnt/user/system/nix
+BIN=$NIX_HOME/bin
+BOOT=$NIX_HOME/boot
+STATE=$NIX_HOME/state
+LOG=$NIX_HOME/log
+RUN=/var/run/nix
+LOG_MAX_BYTES=52428800
+
+# Start the VM when the array starts (and stop it when the array stops).
+AUTOSTART=yes
+
+TAP=nixtap0
+TAP_MAC=52:54:00:c7:00:01
+GUEST_NET=10.77.0.0/24
+GUEST_GW=10.77.0.1
+
+# Seconds to wait for the guest to power off before a forced kill.
+STOP_TIMEOUT=120

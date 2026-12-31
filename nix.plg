@@ -1,0 +1,133 @@
+<?xml version='1.0' standalone='yes'?>
+<!DOCTYPE PLUGIN [
+  <!ENTITY name      "nix">
+  <!ENTITY author    "seeinlab">
+  <!ENTITY version   "2026.12.46">
+  <!-- Release assets (set when the release exists). Each file is listed with its sha256 in SHA256SUMS. -->
+  <!ENTITY base      "https://github.com/seeinlab/nix-plugin/releases/download/v&version;">
+  <!ENTITY sha256    "6704ae965f4575dd7db210744895ae01802a5fdd36e7c6ea840460d6cfe5025f">
+  <!ENTITY flash     "/boot/config/plugins/&name;">
+  <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
+  <!ENTITY home      "/mnt/user/system/&name;">
+]>
+
+<PLUGIN
+  icon="nixos.png"
+  name="&name;"
+  author="&author;"
+  version="&version;"
+  launch="Settings/nix"
+  min="6.12.0"
+>
+
+<CHANGES>
+<![CDATA[
+### 2026.12.46
+- Icon: the NixOS gradient logomark (default-gradient), cropped to a square around the logo, 48 px.
+
+### 2026.12.45
+- Icon fills its frame: the logo is cropped to its own box (Unraid shows panel images at 33 px).
+
+### 2026.12.44
+- Icons: the NixOS logomark (48 px) in images/ for the Settings panel and the Plugins list (icon attribute), and in icons/ for the menu.
+
+### 2026.12.43
+- Autostart hook also runs on the started event; it does nothing if the VM is already running.
+
+### 2026.12.42
+- The VM follows the array: it stops when the array stops and starts when the array starts (AUTOSTART defaults to yes).
+- Leftover processes of this plugin (socat, virtiofsd, cloud-hypervisor) are stopped by path before a start and by the stop; other processes are never touched.
+
+### 2026.12.41
+- Repo sync fast path: when the remote branch has not moved, the sync skips the fetch and the subtree split (cron every 10 min is now cheap).
+
+### 2026.12.40
+- Start/Stop buttons: running state read from the pid file (pgrep -f matched the page's own shell, so Start stayed disabled).
+
+### 2026.12.39
+- Settings page has the REPO_SUBDIR field (saving the page no longer clears it).
+
+### 2026.12.38
+- Config mirror is a host folder outside the state share, exported read-only to the guest at /mirror.
+- Repo settings: REPO_SUBDIR, sync lock and fetch timeout. Guest hostname is unraid.
+
+### 2026.12.37
+- Settings page is named Nix; buttons are Start Nix and Stop Nix.
+
+### 2026.12.36
+- Upgrade adds settings keys that the flash config does not have yet (for example STOP_TIMEOUT), keeps existing values.
+- The guest kernel command line (cmdline) is in the release and copied to the share.
+
+### 2026.12.35
+- Start and Stop buttons work: the handler uses the fixed script path, and the CSRF check relies on Unraid's own check (the field is removed from $_POST before the plugin runs).
+
+### 2026.12.34
+- Dependencies (VM binaries, kernel, initrd) are kept on the flash in artifacts/ and copied to the share on install.
+- Remove keeps the flash artifacts, config, logs, guest disk and state; it removes only the running copies on the share.
+
+### 2026.12.33
+- Remove keeps settings, logs and the guest disk; it deletes only the downloaded dependencies. Install downloads them again.
+- The host pull writes its log to the share (log/pull.log), not to RAM.
+
+### 2026.12.32
+- Settings menu icon: NixOS logomark (PNG in icons/, shown by Unraid for .png icons).
+
+### 2026.12.31
+- Host pull: a cron on the flash installs new GitHub releases every 10 minutes (sha256 checked against the .plg).
+- Install records the installed version; remove drops the cron.
+
+### 2026.12.30
+- First package: VM lifecycle on array start and stop, vsock dispatcher, settings page with validation, start and stop buttons.
+- Artifacts (VM binaries, kernel, initrd, root image) are downloaded to the share and checked against SHA256SUMS.
+]]>
+</CHANGES>
+
+<!-- Package: scripts, event hooks, settings page and handlers. Small, installed to RAM by upgradepkg. -->
+<FILE Name="&flash;/&name;-&version;-x86_64-1.txz">
+<URL>&base;/&name;-&version;-x86_64-1.txz</URL>
+</FILE>
+
+<!-- Install: verify the package, fetch the artifacts to the share, check them, install, then remove the download folder. -->
+<FILE Run="/bin/bash">
+<INLINE>
+set -e
+PKG="&flash;/&name;-&version;-x86_64-1.txz"
+echo "&sha256;  $PKG" | sha256sum -c -
+upgradepkg --install-new "$PKG"
+
+DL="&home;/dl"
+mkdir -p "$DL" "&home;/boot"
+cd "$DL"
+for f in SHA256SUMS cloud-hypervisor virtiofsd socat bzImage initrd cmdline; do
+  curl -fL --retry 3 -o "$f" "&base;/$f"
+done
+# SHA256SUMS lists the root image too. Keep the full list, and check the helper files now.
+cp SHA256SUMS SHA256SUMS.full
+grep -v 'root.raw.gz' SHA256SUMS.full > SHA256SUMS
+sha256sum -c SHA256SUMS
+
+ARTIFACT_DIR="$DL" PLUGIN_VERSION="&version;" /usr/local/emhttp/plugins/&name;/scripts/install.sh
+
+# Root disk: only when there is none. An existing root.raw is guest state and is never replaced,
+# so the 700 MB root image is downloaded only for a first install.
+if [ ! -f "&home;/boot/root.raw" ]; then
+  curl -fL --retry 3 -o root.raw.gz "&base;/root.raw.gz"
+  grep 'root.raw.gz' SHA256SUMS.full | sha256sum -c -
+  gunzip -c root.raw.gz > "&home;/boot/root.raw.new"
+  mv "&home;/boot/root.raw.new" "&home;/boot/root.raw"
+fi
+cd /
+rm -rf "$DL"
+</INLINE>
+</FILE>
+
+<!-- Remove: stop the VM, remove the package. Keeps the flash config and the share (guest disk and state). -->
+<FILE Run="/bin/bash" Method="remove">
+<INLINE>
+/usr/local/emhttp/plugins/&name;/scripts/remove.sh || true
+removepkg &name;-&version;-x86_64-1 || true
+echo "nix: removed. Config and guest data kept under &flash; and &home;."
+</INLINE>
+</FILE>
+
+</PLUGIN>

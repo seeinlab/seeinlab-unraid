@@ -1,0 +1,19 @@
+nix (Unraid plugin)
+Copyright 2026 seeinlab and contributors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This plugin installs and runs third-party software. Each component keeps its own license.
+The plugin's own code is the scripts, the settings page, the installer, the tests and the Nix guest flake
+(guest/). The release also ships prebuilt binaries and a kernel built from the Nix flake; they are not
+linked into the plugin code.
+
+Third-party components in the release:
+- Cloud Hypervisor (cloud-hypervisor): Apache License 2.0. https://github.com/cloud-hypervisor/cloud-hypervisor
+- virtiofsd: Apache License 2.0 / BSD-3-Clause (see its upstream repository). https://gitlab.com/virtio-fs/virtiofsd
+- socat: GNU General Public License v2. Shipped as a separate program, not linked. http://www.dest-unreach.org/socat/
+- Linux kernel (bzImage): GNU General Public License v2. https://www.kernel.org/
+- NixOS and nixpkgs (guest system, initrd tooling): MIT License. https://github.com/NixOS/nixpkgs
+- comin (guest GitOps agent): see its upstream repository. https://github.com/nlewo/comin
+- NixOS logomark (settings icon): the NixOS project's logo, used under its published brand guidelines.
+  https://brand.nixos.org/
+
+Source for the GPL components is the upstream project named above, at the version pinned in guest/flake.lock.

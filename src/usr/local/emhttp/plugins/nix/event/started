@@ -1,0 +1,11 @@
+#!/bin/bash
+# Unraid runs this when the array starts. Start the VM in the background, only if AUTOSTART=yes.
+# Never block emhttpd: the VM can take minutes to come up. Does nothing if the VM is already running.
+CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
+[ -f "$CFG" ] || exit 0
+. "$CFG"
+[ "${AUTOSTART:-no}" = yes ] || exit 0
+if [ -z "${NIX_MNT:-}" ]; then mountpoint -q /mnt/user || exit 0; fi  # NIX_MNT only for tests
+chpid=$(cat "${RUN:-/var/run/nix}/ch.pid" 2>/dev/null || true)
+[ -n "$chpid" ] && kill -0 "$chpid" 2>/dev/null && exit 0
+setsid nohup "$BIN/nix-up.sh" >> "${NIX_LOG:-/var/log/nix-start.log}" 2>&1 < /dev/null &

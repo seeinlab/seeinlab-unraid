@@ -1,0 +1,7 @@
+#!/bin/bash
+# Unraid runs this before it stops services and unmounts the array. Stop the VM and wait for it,
+# so the guest disk on /mnt/user is not cut under a running guest.
+CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
+[ -f "$CFG" ] || exit 0
+. "$CFG"
+"$BIN/nix-down.sh" >> "${NIX_LOG:-/var/log/nix-stop.log}" 2>&1
