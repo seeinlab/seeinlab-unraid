@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.48">
+  <!ENTITY version   "2026.12.49">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/nix-plugin/releases/download/v&version;">
-  <!ENTITY sha256    "7f575e7dff28f0e3a2d3cb2d24d3612a4b46ebbdf1c8b69839938a4afdbbf2ae">
+  <!ENTITY sha256    "ce9f281e8beee74579541dc67394eb552fbc8e1a4994975e836e52def761d220">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,10 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.49
+- App: an App whose container exits at start is reported as a failure (RESULT fail), not ok.
+- App spec: optional command, run in the container after the image.
+- New guest root image.
 ### 2026.12.48
 - Internal names are nix: the guest's services, log messages and the config mirror folder (mirror/nix.git). Hosts on earlier releases keep the old mirror folder until it is removed.
 - New guest root image: built from the renamed guest flake.
