@@ -69,5 +69,5 @@ All in `/mnt/user/system/nix/log/`. Each log is rotated once above `LOG_MAX_BYTE
 
 ## Known limits
 
-- Live tests so far: install, upgrade, remove, settings, start and stop with the array, host pull. A fresh install without `root.raw` is not tested yet.
+- Live tests so far: install, fresh install with the root image download, upgrade, remove, settings, start and stop with the array, host pull, app lifecycle. A host with no `nix.cfg` on the flash is not tested yet.
 - The `stop_own_procs` step prints `No such file` lines when a process ends between listing and checking. This is noise, not a failure.

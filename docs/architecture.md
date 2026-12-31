@@ -56,7 +56,7 @@ Each object is a manifest in the guest flake, under `apps/<name>/app.yaml`:
 | Kind | What it makes | Sync policy |
 |---|---|---|
 | `Network` | A Docker network `nx-<name>` with a fixed subnet and gateway | Always automated |
-| `App` | One container from an image pinned by digest, run with `docker run` (no compose) | `automated` (recreated if it disappears, removed with its manifest) or `manual` (only on sync) |
+| `App` | One container from an image pinned by digest, run with `docker run` (no compose). Optional `command` runs in the container after the image | `automated` (recreated if it disappears, removed with its manifest) or `manual` (only on sync) |
 
 ### Dispatcher verbs
 
@@ -69,6 +69,8 @@ The host accepts only these verbs (`nix-dispatch.sh`). Anything else is denied.
 | `inspect NAME`, `start NAME`, `stop NAME` | Act on one container |
 | `net-ensure NAME`, `net-remove NAME` | Create or remove an `nx-*` network |
 | `app-apply NAME`, `app-remove NAME` | Create or remove an App from its spec |
+
+An App counts as ok only when its container is still running a moment after start; a container that exits at start is a failure.
 
 Each reply ends with `RESULT ok` or `RESULT fail`. The guest counts a request as done only on `RESULT ok`. No reply, a reset connection or a denial counts as a failure.
 

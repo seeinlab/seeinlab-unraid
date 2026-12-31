@@ -2,8 +2,8 @@
 
 `nix` is an Unraid plugin that lets NixOS manage the Unraid host. A NixOS guest runs as a Cloud Hypervisor microVM. The guest pulls its configuration from a Git repository with [comin](https://github.com/nlewo/comin), declares the host's Docker networks and containers, and reconciles them through a fixed set of host verbs over vsock.
 
-- **Status:** tested on Unraid 7.2.9 (install, upgrade, remove, settings, start and stop with the array, host pull of new releases).
-- **Not yet tested live:** a fresh install on a host without the guest root image.
+- **Status:** tested on Unraid 7.2.9 (install, fresh install with the guest root image download, upgrade, remove, settings, start and stop with the array, host pull of new releases, app lifecycle).
+- **Not yet tested live:** a host with no earlier plugin config (the test kept `nix.cfg` on the flash).
 - **License:** Apache-2.0. Third-party components and their licenses are listed in [NOTICE](NOTICE).
 
 ## Install
