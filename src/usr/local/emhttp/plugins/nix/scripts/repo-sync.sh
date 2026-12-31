@@ -11,7 +11,7 @@ set -uo pipefail
 NIX_CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
 . "$NIX_CFG"
 FLASH=$(dirname "$NIX_CFG")
-MIRROR=${MIRROR:-$NIX_HOME/mirror/unraid-nix.git}
+MIRROR=${MIRROR:-$NIX_HOME/mirror/nix.git}
 LOGF=${REPO_SYNC_LOG:-$LOG/repo-sync.log}
 mkdir -p "$(dirname "$LOGF")"
 log() { echo "$(date -Is) $*" | tee -a "$LOGF"; }

@@ -85,8 +85,8 @@ in
   environment.systemPackages = [ pkgs.git pkgs.socat pkgs.jq unraidctl ];
 
   # Start-up step (boot counter and a host ping), run after /state is mounted.
-  systemd.services.unraid-nix-init = {
-    description = "unraid-nix boot bookkeeping, config clone and host-provided boot script";
+  systemd.services.nix-init = {
+    description = "nix boot bookkeeping, config clone and host-provided boot script";
     wantedBy = [ "multi-user.target" ];
     after = [ "state.mount" "network-online.target" ];
     wants = [ "network-online.target" ];
@@ -96,17 +96,17 @@ in
       n=$(cat /state/boot-count 2>/dev/null || echo 0)
       n=$((n + 1))
       echo "$n" > /state/boot-count
-      echo "unraid-nix: boot $n"
+      echo "nix: boot $n"
 
       # ~/.config/nixos lives on the share. First boot clones it from the bundle the host staged.
       if [ ! -d /state/root/.config/nixos/.git ] && [ -f /state/bootstrap/nixos.bundle ]; then
         mkdir -p /state/root/.config
-        git clone -q -b main /state/bootstrap/nixos.bundle /state/root/.config/nixos && echo "unraid-nix: cloned config from bundle"
+        git clone -q -b main /state/bootstrap/nixos.bundle /state/root/.config/nixos && echo "nix: cloned config from bundle"
       fi
 
       # Host-provided boot script (the entrypoint, like a fly.io machine config). Its log goes to the share.
       if [ -x /state/bootstrap/on-boot.sh ]; then
-        /state/bootstrap/on-boot.sh > /state/last-boot.log 2>&1 || echo "unraid-nix: on-boot.sh failed (see last-boot.log)"
+        /state/bootstrap/on-boot.sh > /state/last-boot.log 2>&1 || echo "nix: on-boot.sh failed (see last-boot.log)"
       fi
     '';
   };
@@ -130,7 +130,7 @@ in
     enable = true;
     remotes = [{
       name = "origin";
-      url = "file:///mirror/unraid-nix.git";
+      url = "file:///mirror/nix.git";
       branches.main.name = "main";
       poller.period = 60;
     }];

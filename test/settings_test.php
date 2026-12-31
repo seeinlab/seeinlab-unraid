@@ -9,7 +9,7 @@ function check($name, $cond) {
 }
 function ok_input(array $over = []) {
   return array_merge(['AUTOSTART' => 'no', 'RAM_MB' => '4096', 'CPUS' => '2', 'BALLOON_MB' => '1024',
-    'CPU_AFFINITY' => '', 'STOP_TIMEOUT' => '120', 'REPO_URL' => 'file:///mnt/user/system/nix/mirror/unraid-nix.git',
+    'CPU_AFFINITY' => '', 'STOP_TIMEOUT' => '120', 'REPO_URL' => 'file:///mnt/user/system/nix/mirror/nix.git',
     'REPO_BRANCH' => 'main', 'REPO_AUTH_FILE' => ''], $over);
 }
 

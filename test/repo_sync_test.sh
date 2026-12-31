@@ -26,7 +26,7 @@ REPO_BRANCH="$2"
 REPO_AUTH_FILE="$3"
 CFG
 }
-mirror=$work/home/state/comin/unraid-nix.git
+mirror=$work/home/state/comin/nix.git
 run() { NIX_CFG=$work/nix.cfg REPO_SYNC_LOG=$work/sync.log MIRROR=$mirror bash "$script" > "$work/out" 2>&1; echo $? > "$work/rc"; }
 rc() { cat "$work/rc"; }
 main_of() { git --git-dir="$mirror" rev-parse -q --verify main 2>/dev/null || echo none; }

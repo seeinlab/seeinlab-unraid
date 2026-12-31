@@ -6,7 +6,7 @@ pass=0; fail=0
 ok()  { echo "PASS  $1"; pass=$((pass+1)); }
 bad() { echo "FAIL  $1"; fail=$((fail+1)); }
 work=$(mktemp -d /tmp/nix-procs-test.XXXX); trap 'rm -rf "$work"' EXIT
-BIN=$work/nix/bin; OTHER=$work/unraid-nix/bin
+BIN=$work/nix/bin; OTHER=$work/other/bin
 mkdir -p "$BIN" "$OTHER"
 # A process whose command line starts with the path: exec -a sets argv[0] to the path, then sleeps.
 fake() { bash -c 'exec -a "$0" bash -c "read -t 600 x"' "$1" < /dev/zero & }

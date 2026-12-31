@@ -7,9 +7,18 @@ This folder is the NixOS guest that runs inside the microVM. It is the source of
 | File | Role |
 |---|---|
 | `flake.nix` | Pins nixpkgs and comin. Outputs `nixosConfigurations.unraid` (the host name comin looks for) and the packages `kernel`, `initrd` and `disk` (a raw ext4 root image labelled `nixos`, 4 GiB) |
-| `guest.nix` | The system: hostname `unraid`, the `/state` and `/mirror` shares, the network (NAT on `10.77.0.0/24`), comin's remote (`file:///mirror/unraid-nix.git`, branch `main`), and the `unraidctl` client for the host |
+| `guest.nix` | The system: hostname `unraid`, the `/state` and `/mirror` shares, the network (NAT on `10.77.0.0/24`), comin's remote (`file:///mirror/nix.git`, branch `main`), and the `unraidctl` client for the host |
 | `apps.nix` | The reconciler. Reads manifests under `apps/<name>/app.yaml` and applies `Network` and `App` objects through the host verbs (see [architecture](../docs/architecture.md#dispatcher-verbs)) |
 | `apps/` | Desired state. Empty in this example: add one folder per object |
+
+## Boot bookkeeping and the optional bootstrap
+
+`nix-init` runs once per boot, after `/state` is mounted. It counts boots in `/state/boot-count`, then:
+
+- If `/state/bootstrap/nixos.bundle` exists and `/state/root/.config/nixos` is not a git clone yet, it clones the bundle there (branch `main`).
+- If `/state/bootstrap/on-boot.sh` exists and is executable, it runs it. Its output goes to `/state/last-boot.log`.
+
+The plugin does not create these files. They are an optional hook for setups that want a script to run at every boot.
 
 ## Use your own guest config
 

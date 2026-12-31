@@ -26,6 +26,7 @@ This page lists what the plugin trusts, what it does not, and what is still open
 ## What is shared with the guest
 
 - The `state` share is **read-write** for the guest. The guest writes its manifests, sync requests and status there. The host treats everything in it as input and checks it, but the share is the boundary the guest can write to.
+- The guest can write `/state/bootstrap/on-boot.sh`, and the guest's boot step runs it as root. This only affects the guest, which is already root there; the plugin never writes that file.
 - The guest's memory is shared with the host (`shared=on`, needed for virtiofs). It is not a security boundary against the host.
 - The guest has network access through a NAT on `10.77.0.0/24`. Traffic from the guest to the LAN goes through `br0` with masquerade, as set in `nix-up.sh`.
 

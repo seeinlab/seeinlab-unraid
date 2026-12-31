@@ -1,5 +1,5 @@
 {
-  description = "unraid-nix: NixOS guest (microVM on Cloud Hypervisor) that manages an Unraid host";
+  description = "nix: NixOS guest (microVM on Cloud Hypervisor) that manages an Unraid host";
 
   # nixpkgs is the same revision as ~/.config/nixos, so the binary cache already has most paths.
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/02c087f3fe673c9e317f206a627cb6b910336dbe";
@@ -36,7 +36,7 @@
           format = "raw";
           partitionTableType = "none";
           diskSize = 4096;
-          name = "unraid-nix-root";
+          name = "nix-root";
         };
       };
     };
