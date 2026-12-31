@@ -3,7 +3,7 @@
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
   <!ENTITY version   "2026.12.46">
-  <!-- Release assets (set when the release exists). Each file is listed with its sha256 in SHA256SUMS. -->
+  <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/nix-plugin/releases/download/v&version;">
   <!ENTITY sha256    "6704ae965f4575dd7db210744895ae01802a5fdd36e7c6ea840460d6cfe5025f">
   <!ENTITY flash     "/boot/config/plugins/&name;">

@@ -1,19 +1,21 @@
 nix (Unraid plugin)
-Copyright 2026 seeinlab and contributors. Licensed under the Apache License, Version 2.0 (see LICENSE).
+Copyright 2026 seeinlab and contributors. The plugin's own code is licensed under the Apache License, Version 2.0 (see LICENSE).
 
-This plugin installs and runs third-party software. Each component keeps its own license.
-The plugin's own code is the scripts, the settings page, the installer, the tests and the Nix guest flake
-(guest/). The release also ships prebuilt binaries and a kernel built from the Nix flake; they are not
-linked into the plugin code.
+The release ships third-party software. Each component keeps its own license. These are separate programs,
+not linked into the plugin's scripts, and the NixOS logo is not covered by LICENSE.
 
 Third-party components in the release:
-- Cloud Hypervisor (cloud-hypervisor): Apache License 2.0. https://github.com/cloud-hypervisor/cloud-hypervisor
-- virtiofsd: Apache License 2.0 / BSD-3-Clause (see its upstream repository). https://gitlab.com/virtio-fs/virtiofsd
-- socat: GNU General Public License v2. Shipped as a separate program, not linked. http://www.dest-unreach.org/socat/
-- Linux kernel (bzImage): GNU General Public License v2. https://www.kernel.org/
-- NixOS and nixpkgs (guest system, initrd tooling): MIT License. https://github.com/NixOS/nixpkgs
-- comin (guest GitOps agent): see its upstream repository. https://github.com/nlewo/comin
-- NixOS logomark (settings icon): the NixOS project's logo, used under its published brand guidelines.
+- Cloud Hypervisor (cloud-hypervisor): Apache-2.0 and BSD-3-Clause. https://github.com/cloud-hypervisor/cloud-hypervisor
+- virtiofsd: Apache-2.0 and BSD-3-Clause. https://gitlab.com/virtio-fs/virtiofsd
+- socat: GPL-2.0. https://www.dest-unreach.org/socat/
+- Linux kernel (bzImage): GPL-2.0 (with the Linux syscall note). https://www.kernel.org/
+- nixpkgs (the Nix expressions that build the guest): MIT. The packages nixpkgs builds keep their own licenses;
+  the guest image (root.raw.gz, initrd) contains many of them, including GPL and LGPL packages.
+  https://github.com/NixOS/nixpkgs
+- comin (guest GitOps agent): MIT. https://github.com/nlewo/comin
+- NixOS logo (settings and plugin icon): not covered by LICENSE. Used under the NixOS brand guidelines.
   https://brand.nixos.org/
 
-Source for the GPL components is the upstream project named above, at the version pinned in guest/flake.lock.
+Source for the GPL components: the upstream projects above, at the versions pinned in guest/flake.lock
+(nixpkgs) and in the release notes. On written request we provide the complete corresponding source of the
+GPL components distributed in a release, for at least three years after that release.

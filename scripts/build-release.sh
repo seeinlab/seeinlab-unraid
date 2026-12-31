@@ -2,8 +2,8 @@
 # Build every release asset on a Linux build host with KVM: static helpers, guest boot files, root image.
 # Output: dist/release/ with the files and SHA256SUMS. Nothing is uploaded here.
 set -euo pipefail
-VERSION=${1:?usage: build-release.sh <version> <path-to-unraid-guest-flake-dir>}
-GUEST=${2:?usage: build-release.sh <version> <path-to-unraid-guest-flake-dir>}
+VERSION=${1:?usage: build-release.sh <version> [guest-flake-dir]}
+GUEST=${2:-$here/guest}   # the guest flake (default: guest/ in this repo)
 here=$(cd "$(dirname "$0")/.." && pwd)
 out="$here/dist/release"
 rm -rf "$out"; mkdir -p "$out"
@@ -27,7 +27,7 @@ install -m 755 "$soc" "$out/socat"
 install -m 644 "$kern" "$out/bzImage"
 install -m 644 "$init" "$out/initrd"
 gzip -c -1 "$disk" > "$out/root.raw.gz"
-# Kernel command line for the guest (same as host/prep-artifacts.sh). The plugin needs it on the share.
+# Kernel command line for the guest. The plugin needs it on the share.
 echo "init=/nix/var/nix/profiles/system/init root=LABEL=nixos rw console=ttyS0 panic=1 loglevel=4 nohibernate lsm=landlock,yama,bpf" > "$out/cmdline"
 
 (cd "$out" && sha256sum cloud-hypervisor virtiofsd socat bzImage initrd cmdline root.raw.gz > SHA256SUMS)

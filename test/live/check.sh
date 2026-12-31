@@ -2,6 +2,8 @@
 # Read-only live check of the nix plugin on an Unraid host. Changes nothing, safe to run at any time.
 #   HOST=root@unraid.example KEY=~/.ssh/unraid_key bash test/live/check.sh
 # Exit 0 when every check passes, 1 otherwise. Prints one PASS/FAIL line per check.
+# Optional: CONTAINER=<name> checks a container, EXPECT_SUBDIR=<folder> checks REPO_SUBDIR, and the kernel check
+# needs dist/release/SHA256SUMS from a local build (it is skipped when that file is absent).
 set -uo pipefail
 HOST=${HOST:?set HOST, e.g. root@unraid.example}
 KEY=${KEY:?set KEY, path to the ssh key}
@@ -23,8 +25,8 @@ for s in nix-up.sh nix-down.sh repo-sync.sh nix-procs.sh; do
 done
 [ "$(r sha256sum /mnt/user/system/nix/boot/bzImage | cut -d' ' -f1)" = "$REL_SHA" ] && ok "kernel on share matches the release" || bad "kernel on share does not match the release (or no local SHA256SUMS)"
 r "grep -q '^AUTOSTART=\"yes\"' /boot/config/plugins/nix/nix.cfg" && ok "AUTOSTART is yes" || bad "AUTOSTART is not yes"
-[ "$(r stat -c %a /boot/config/plugins/nix/repo.token 2>/dev/null)" = 600 ] && ok "repo token mode 600" || bad "repo token missing or mode is not 600"
-r "grep -q '^REPO_SUBDIR=\"unraid\"' /boot/config/plugins/nix/nix.cfg" && ok "REPO_SUBDIR is unraid" || bad "REPO_SUBDIR is not unraid"
+if r "grep -q '^REPO_URL=\"\"' /boot/config/plugins/nix/nix.cfg"; then ok "repo sync not configured (nothing to check)"; else [ "$(r stat -c %a /boot/config/plugins/nix/repo.token 2>/dev/null)" = 600 ] && ok "repo token mode 600" || bad "repo token missing or mode is not 600"; fi
+if [ -n "${EXPECT_SUBDIR:-}" ]; then r "grep -qx 'REPO_SUBDIR=\"$EXPECT_SUBDIR\"' /boot/config/plugins/nix/nix.cfg" && ok "REPO_SUBDIR is $EXPECT_SUBDIR" || bad "REPO_SUBDIR is not $EXPECT_SUBDIR"; fi
 
 array=$(r mdcmd status | sed -n 's/^mdState=//p')
 vm=$(r 'ps -eo args | grep -c "[c]loud-hypervisor --kernel"')
