@@ -39,7 +39,7 @@ function field($name, $label, $cfg, $hint = '') {
 <table>
 <tr><th>Autostart on array start</th><td>
   <select name="AUTOSTART"><option value="no" <?= $cfg['AUTOSTART']==='no'?'selected':'' ?>>no</option><option value="yes" <?= $cfg['AUTOSTART']==='yes'?'selected':'' ?>>yes</option></select>
-  <small>Off until the owner has tested start and stop at the console.</small></td></tr>
+  <small>Starts the VM when the array starts and stops it when the array stops.</small></td></tr>
 <?= field('RAM_MB', 'Guest RAM (MB)', $cfg, '2048 to 8192; 4096 is the tested value') ?>
 <?= field('CPUS', 'vCPUs', $cfg, '1 to 16 (host has 20 logical CPUs)') ?>
 <?= field('BALLOON_MB', 'Balloon (MB given back to the host)', $cfg, 'at most RAM minus 2048') ?>

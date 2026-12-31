@@ -6,7 +6,7 @@ stop_own_procs() {
   for p in /proc/[0-9]*; do
     pid=${p#/proc/}
     [ "$pid" = "$$" ] && continue
-    cmd=$(tr '\0' ' ' < "$p/cmdline" 2>/dev/null) || continue
+    cmd=$(tr '\0' ' ' 2>/dev/null < "$p/cmdline") || continue
     case "$cmd" in
       "$BIN/socat "*|"$BIN/virtiofsd "*|"$BIN/cloud-hypervisor "*)
         kill "$pid" 2>/dev/null && echo "stopped leftover ${cmd%% *} ($pid)"

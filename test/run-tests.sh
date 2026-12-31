@@ -121,6 +121,7 @@ fi
 if bash "$here/test/pull_test.sh" > "$work/pull.out" 2>&1; then ok "T9 host pull tests (6 cases)"; else bad "T9 host pull tests"; cat "$work/pull.out"; fi
 
 if bash "$here/test/procs_test.sh" > "$work/procs.out" 2>&1; then ok "T12 leftover process stop (4 cases)"; else bad "T12 leftover process stop"; cat "$work/procs.out"; fi
+if bash "$here/test/start_lock_test.sh" > "$work/lock.out" 2>&1; then ok "T14 start lock (3 cases)"; else bad "T14 start lock"; cat "$work/lock.out"; fi
 
 # T13 the live-test scripts parse (they run against a real host, so only syntax is checked offline)
 if bash -n "$here/test/live/check.sh" && node --check "$here/test/live/cycle.js" 2>/dev/null || bash -n "$here/test/live/check.sh"; then ok "T13 live test scripts parse"; else bad "T13 live test scripts parse"; fi

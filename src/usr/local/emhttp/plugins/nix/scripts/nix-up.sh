@@ -5,6 +5,10 @@ set -euo pipefail
 . "${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}"
 
 mkdir -p "$RUN" "$LOG" "$STATE"
+# One start at a time: a second start (button, array event, cron) fails at once instead of racing the first.
+# The lock is fd 8; the processes started below close it, so they do not keep it after this script ends.
+exec 8>"$RUN/start.lock"
+flock -n 8 || { echo "nix up: another start is already running"; exit 1; }
 . "$(dirname "$0")/nix-procs.sh"
 # Clear leftovers first so the pid files match what is running.
 stop_own_procs
@@ -31,7 +35,7 @@ iptables -C FORWARD -i br0 -o "$TAP" -m conntrack --ctstate RELATED,ESTABLISHED 
 # 2. virtiofsd serves the plugin state folder to the guest as tag "state"
 rm -f "$RUN/virtiofs.sock"
 setsid nohup "$BIN/virtiofsd" --socket-path="$RUN/virtiofs.sock" --shared-dir="$STATE" --sandbox=none \
-  > "$LOG/virtiofsd.log" 2>&1 < /dev/null &
+  > "$LOG/virtiofsd.log" 2>&1 8>&- < /dev/null &
 echo $! > "$RUN/virtiofsd.pid"
 for _ in $(seq 1 20); do [ -S "$RUN/virtiofs.sock" ] && break; sleep 0.5; done
 [ -S "$RUN/virtiofs.sock" ] || { echo "virtiofsd did not come up"; exit 1; }
@@ -42,7 +46,7 @@ MIRROR_DIR="$NIX_HOME/mirror"
 mkdir -p "$MIRROR_DIR"
 rm -f "$RUN/virtiofs-mirror.sock"
 setsid nohup "$BIN/virtiofsd" --socket-path="$RUN/virtiofs-mirror.sock" --shared-dir="$MIRROR_DIR" --readonly --sandbox=none \
-  > "$LOG/virtiofs-mirror.log" 2>&1 < /dev/null &
+  > "$LOG/virtiofs-mirror.log" 2>&1 8>&- < /dev/null &
 echo $! > "$RUN/virtiofs-mirror.pid"
 for _ in $(seq 1 20); do [ -S "$RUN/virtiofs-mirror.sock" ] && break; sleep 0.5; done
 [ -S "$RUN/virtiofs-mirror.sock" ] || { echo "virtiofsd (mirror) did not come up"; exit 1; }
@@ -60,12 +64,12 @@ setsid nohup "$BIN/cloud-hypervisor" \
   --serial file="$LOG/serial.log" --console off \
   --api-socket "$RUN/api.sock" \
   --vsock cid=3,socket="$RUN/vsock.sock" \
-  > "$LOG/ch.log" 2>&1 < /dev/null &
+  > "$LOG/ch.log" 2>&1 8>&- < /dev/null &
 echo $! > "$RUN/ch.pid"
 
 # 4. vsock listener: every connection to guest port 1024 runs the dispatcher once
 setsid nohup "$BIN/socat" -t 300 UNIX-LISTEN:"$RUN/vsock.sock_1024",fork \
-  EXEC:"$BIN/nix-dispatch.sh" > "$LOG/listener.log" 2>&1 < /dev/null &
+  EXEC:"$BIN/nix-dispatch.sh" > "$LOG/listener.log" 2>&1 8>&- < /dev/null &
 echo $! > "$RUN/listener.pid"
 
 echo "nix up: vm pid $(cat "$RUN/ch.pid"), virtiofsd pid $(cat "$RUN/virtiofsd.pid"), listener pid $(cat "$RUN/listener.pid")"
