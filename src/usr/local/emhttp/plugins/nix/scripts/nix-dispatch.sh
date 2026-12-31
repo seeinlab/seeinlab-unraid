@@ -110,11 +110,18 @@ dispatch() {
         [ "$(docker inspect -f '{{index .Config.Labels "nix.owner"}}' "app-$name")" = nix ] || { echo "denied: container not owned by nix"; return 1; }
         docker rm -f "app-$name" >/dev/null 2>&1
       fi
-      docker create "${args[@]}" "$img" >/dev/null 2>&1 || { echo "app create FAILED: $name"; return 1; }
+      # Optional command, run inside the container after the image (for images with no long-running default).
+      cmd=(); while read -r c; do cmd+=("$c"); done < <(jq -r '.command[]?' <<< "$s")
+      docker create "${args[@]}" "$img" "${cmd[@]}" >/dev/null 2>&1 || { echo "app create FAILED: $name"; return 1; }
       for n in $rest; do
         docker network connect --gw-priority -1 "$n" "app-$name" >/dev/null 2>&1 || { echo "app network connect FAILED: $name $n"; return 1; }
       done
-      docker start "app-$name" >/dev/null 2>&1 && echo "app ok: $name" || { echo "app start FAILED: $name"; return 1; } ;;
+      docker start "app-$name" >/dev/null 2>&1 || { echo "app start FAILED: $name"; return 1; }
+      # A container that exits at once is a failure, not an ok: check it is still running after a moment.
+      sleep 2
+      [ "$(docker inspect -f '{{.State.Running}}' "app-$name")" = true ] \
+        || { echo "app exited at start: $name (exit $(docker inspect -f '{{.State.ExitCode}}' "app-$name"))"; return 1; }
+      echo "app ok: $name" ;;
     app-remove)
       ok_app "$name" || { echo "denied: app name not allowed"; return 1; }
       docker_up || return 1

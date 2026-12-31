@@ -78,7 +78,7 @@ let
         ++ lib.optional (!builtins.isBool (s.internal or false)) "${d.dir}: spec.internal must be true or false"
       else if d.kind == "App" then
         lib.optional (!nameOk d.dir) "${d.dir}: App name must match [a-z][a-z0-9-]{0,30}"
-        ++ lib.optional (!keysOk [ "syncPolicy" "image" "ports" "env" "networks" ] s) "${d.dir}: unknown spec key for App"
+        ++ lib.optional (!keysOk [ "syncPolicy" "image" "ports" "env" "networks" "command" ] s) "${d.dir}: unknown spec key for App"
         ++ lib.optional (!policyOk) "${d.dir}: spec.syncPolicy must be automated or manual"
         ++ lib.optional (!lib.hasInfix "@sha256:" (s.image or "")) "${d.dir}: spec.image must be pinned by digest (@sha256:...)"
         ++ lib.optional (!lib.all (p: builtins.match "[0-9]+:[0-9]+" p != null) (s.ports or [ ])) "${d.dir}: spec.ports entries must be HOST:CONTAINER"
@@ -117,6 +117,7 @@ let
       ports = d.spec.ports or [ ];
       env = d.spec.env or { };
       networks = appNetworks d;
+      command = d.spec.command or [ ];
     });
   };
 
