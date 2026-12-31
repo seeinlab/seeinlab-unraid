@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Community Applications template for the nix plugin. Validate and scan it at ca.unraid.net/submit/new. -->
+<Plugin>
+  <Name>nix</Name>
+  <PluginURL>https://raw.githubusercontent.com/seeinlab/nix-plugin/main/nix.plg</PluginURL>
+  <!-- Approved host: raw.githubusercontent.com. The PNG is committed in the repo. -->
+  <Icon>https://raw.githubusercontent.com/seeinlab/nix-plugin/main/src/usr/local/emhttp/plugins/nix/images/nixos.png</Icon>
+  <!-- Support topic on the Unraid forums (Plugins and Apps). -->
+  <Support>https://forums.unraid.net/topic/201781-nix-nixos-microvm-engine-for-unraid-plugin-apache-20/</Support>
+  <Project>https://github.com/seeinlab/nix-plugin</Project>
+  <Overview>Runs a NixOS microVM (Cloud Hypervisor) on Unraid. The guest manages the host over vsock and pulls its configuration from a Git repository with comin. Settings page, start and stop with the array, and a host-side pull of new releases.</Overview>
+  <Category>Tools:System</Category>
+</Plugin>
