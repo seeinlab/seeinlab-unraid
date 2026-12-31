@@ -13,12 +13,14 @@ STATE=${NIX_STATE:-/boot/config/plugins/nix}
 work=$(mktemp -d /tmp/nix-pull.XXXX)
 trap 'rm -rf "$work"' EXIT
 log() { echo "$(date -Is) $*"; }
+# Unraid has no python: read "tag_name" from the GitHub release JSON with sed (first match on stdin).
+tag_of() { sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1; }
 
 # 1. newest release tag
 if [ -n "${NIX_PULL_SOURCE:-}" ]; then
-  tag=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["tag_name"])' "$NIX_PULL_SOURCE/latest.json") || { log "no latest.json"; exit 1; }
+  tag=$(tag_of < "$NIX_PULL_SOURCE/latest.json") && [ -n "$tag" ] || { log "no latest.json"; exit 1; }
 else
-  tag=$(curl -fsS --max-time 30 "$API/releases/latest" | python3 -c 'import json,sys; print(json.load(sys.stdin)["tag_name"])') || { log "release lookup failed"; exit 1; }
+  tag=$(curl -fsS --max-time 30 "$API/releases/latest" | tag_of) && [ -n "$tag" ] || { log "release lookup failed"; exit 1; }
 fi
 version=${tag#v}
 case "$version" in *[!0-9.]*|"") log "refusing odd tag: $tag"; exit 1 ;; esac
