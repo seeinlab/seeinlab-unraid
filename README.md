@@ -1,6 +1,6 @@
 # nix (Unraid plugin)
 
-Plugin package for the `nix` microVM engine on Unraid: starts a NixOS guest (Cloud Hypervisor) that manages the host over vsock.
+Manage Unraid with Nix. This plugin lets NixOS manage the Unraid host: a NixOS guest (Cloud Hypervisor microVM) declares and reconciles the host's Docker apps and networks from a Git repository, using comin for GitOps.
 
 - `nix.plg`: installer (version, package checksum, install and remove steps).
 - `src/`: files that go into the package (`usr/local/emhttp/plugins/nix/`): scripts, event hooks, status page, default settings.
