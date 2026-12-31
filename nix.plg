@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.46">
+  <!ENTITY version   "2026.12.47">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/nix-plugin/releases/download/v&version;">
-  <!ENTITY sha256    "6704ae965f4575dd7db210744895ae01802a5fdd36e7c6ea840460d6cfe5025f">
+  <!ENTITY sha256    "1aca76d93fef2058e8d0e0a64e03996a79ab507da96a341d2168a52fd86c626a">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
