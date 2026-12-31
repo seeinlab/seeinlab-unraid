@@ -11,7 +11,7 @@
 In Unraid, open **Plugins → Install Plugin** and paste:
 
 ```
-https://raw.githubusercontent.com/seeinlab/unraid-nix-plugin/main/nix.plg
+https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/nix.plg
 ```
 
 The installer downloads the release assets from GitHub and checks each one against `SHA256SUMS`. The guest root image (`root.raw.gz`) is downloaded only on the first install.
@@ -24,7 +24,7 @@ Then open **Settings → Nix** and press **Start Nix**. Autostart is on by defau
 - A `br0` bridge for the host network, and `/mnt/user` (the array) mounted.
 - For your own guest configuration: a Git repository with a NixOS flake that defines `nixosConfigurations.unraid` (see [docs/configuration.md](docs/configuration.md)).
 
-Release notes are on the [releases page](https://github.com/seeinlab/unraid-nix-plugin/releases) and in the `<CHANGES>` section of [nix.plg](nix.plg).
+Release notes are on the [releases page](https://github.com/seeinlab/seeinlab-unraid/releases) and in the `<CHANGES>` section of [nix.plg](nix.plg).
 
 ## Documentation
 

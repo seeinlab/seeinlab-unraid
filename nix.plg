@@ -4,7 +4,7 @@
   <!ENTITY author    "seeinlab">
   <!ENTITY version   "2026.12.50">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
-  <!ENTITY base      "https://github.com/seeinlab/unraid-nix-plugin/releases/download/v&version;">
+  <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
   <!ENTITY sha256    "1a9de16581ec557bc4911e5f33e0754cff4422e5a9ebd664627b133bf215e5eb">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">

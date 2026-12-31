@@ -2,12 +2,12 @@
 <!-- Community Applications template for the nix plugin. Validate and scan it at ca.unraid.net/submit/new. -->
 <Plugin>
   <Name>nix</Name>
-  <PluginURL>https://raw.githubusercontent.com/seeinlab/unraid-nix-plugin/main/nix.plg</PluginURL>
+  <PluginURL>https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/nix.plg</PluginURL>
   <!-- Approved host: raw.githubusercontent.com. The PNG is committed in the repo. -->
-  <Icon>https://raw.githubusercontent.com/seeinlab/unraid-nix-plugin/main/src/usr/local/emhttp/plugins/nix/images/nixos.png</Icon>
+  <Icon>https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/src/usr/local/emhttp/plugins/nix/images/nixos.png</Icon>
   <!-- Support topic on the Unraid forums (Plugins and Apps). -->
   <Support>https://forums.unraid.net/topic/201781-nix-nixos-microvm-engine-for-unraid-plugin-apache-20/</Support>
-  <Project>https://github.com/seeinlab/unraid-nix-plugin</Project>
+  <Project>https://github.com/seeinlab/seeinlab-unraid</Project>
   <Overview>Manage Unraid with Nix. nix is an Unraid plugin that lets NixOS manage the host. A NixOS guest (Cloud Hypervisor microVM) declares and reconciles the host's Docker apps and networks from a Git repository, using comin for GitOps. Includes a settings page, start and stop with the array, and automatic sync of the configuration.</Overview>
   <Category>Tools:System</Category>
 </Plugin>

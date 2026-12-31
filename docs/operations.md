@@ -2,7 +2,7 @@
 
 ## Install, upgrade, remove
 
-**Install:** Plugins → Install Plugin, paste `https://raw.githubusercontent.com/seeinlab/unraid-nix-plugin/main/nix.plg`.
+**Install:** Plugins → Install Plugin, paste `https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/nix.plg`.
 
 - The first install downloads the guest root image (`root.raw.gz`, about 700 MB) and unpacks it to `/mnt/user/system/nix/boot/root.raw`. Later installs skip it when `root.raw` exists.
 - Every download is checked against `SHA256SUMS`, and the package against the checksum pinned in `nix.plg`. A mismatch stops the install before anything is copied.
