@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Submitter profile for Community Apps. Describes who submits the repository, not the apps. -->
+<CommunityApplications>
+  <Profile>
+    Hi, I'm seeinlab. I maintain the nix plugin, which lets NixOS manage an Unraid host from a Git repository. I share it under Apache-2.0 and I am glad to help other Unraid users with it.
+  </Profile>
+  <Forum>https://forums.unraid.net/topic/201781-nix-manage-unraid-with-nix-plugin-apache-20/</Forum>
+</CommunityApplications>
