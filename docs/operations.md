@@ -60,7 +60,7 @@ All in `/mnt/user/system/nix/log/`. Each log is rotated once above `LOG_MAX_BYTE
 | Symptom | Check |
 |---|---|
 | Start does nothing or the page says stopped | `ui.log` for the start lines. The page reads `ch.pid`, so reload it after a few seconds |
-| Start fails with `virtiofsd did not come up` | `virtiofsd.log`; a stale socket in `/var/run/nix` (`stop_own_procs` clears leftovers on start) |
+| Start fails with `virtiofsd did not come up` | `virtiofsd.log`. If it says `Error creating pid file`, a virtiofsd from an earlier failed start is still running and holds the pid file. Stop the plugin's leftover helpers by path (`stop_own_procs` in `nix-procs.sh`), remove the stale pid files in `/var/run/nix`, then start again |
 | The guest does not boot | `serial.log`. Check that `bzImage`, `initrd` and `cmdline` on the share match the release `SHA256SUMS` |
 | The host pull logs `release lookup failed` | Hosts on 2026.12.46 or older run a pull script that needs `python3`. Install 2026.12.47 once with the plugin CLI |
 | `repo sync failed` in `ui.log` | `repo-sync.log`: the URL, the branch, the token file (mode 600), or the host key for `ssh://` |
