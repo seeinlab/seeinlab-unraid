@@ -84,15 +84,15 @@ mkcfg "file://$up" main "$work/open.key"; run
 grep -q "repo-sync: main" "$work/sync.log" && grep -q "mirror kept" "$work/sync.log" && ok "S11 log has success and failure lines" || bad "S11 log"
 
 # S12 REPO_SUBDIR: the mirror main is the folder's history, with the folder at the top
-sub=$work/shared; git init -q -b main "$sub"; mkdir -p "$sub/unraid" "$sub/hp705g5"
-echo u1 > "$sub/unraid/flake.nix"; echo h1 > "$sub/hp705g5/flake.nix"; git -C "$sub" add -A; git -C "$sub" commit -qm s1
+sub=$work/shared; git init -q -b main "$sub"; mkdir -p "$sub/unraid" "$sub/otherhost"
+echo u1 > "$sub/unraid/flake.nix"; echo h1 > "$sub/otherhost/flake.nix"; git -C "$sub" add -A; git -C "$sub" commit -qm s1
 mkcfg "file://$sub" main ""; printf 'REPO_SUBDIR="unraid"\n' >> "$work/nix.cfg"; run
-[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:flake.nix 2>/dev/null)" = "u1" ] && [ -z "$(git --git-dir="$mirror" ls-tree --name-only main hp705g5 2>/dev/null)" ] \
+[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:flake.nix 2>/dev/null)" = "u1" ] && [ -z "$(git --git-dir="$mirror" ls-tree --name-only main otherhost 2>/dev/null)" ] \
   && ok "S12 REPO_SUBDIR=unraid: mirror root is the unraid folder" || bad "S12 subdir root"
 
 # S13 a change in another host's folder does not change this host's mirror main (same commit history filtered)
-before=$(main_of); echo h2 > "$sub/hp705g5/flake.nix"; git -C "$sub" commit -qam s2; run
-[ "$(rc)" = 0 ] && [ "$(main_of)" = "$before" ] && ok "S13 change in hp705g5 only: unraid mirror main unchanged" || bad "S13 other host change"
+before=$(main_of); echo h2 > "$sub/otherhost/flake.nix"; git -C "$sub" commit -qam s2; run
+[ "$(rc)" = 0 ] && [ "$(main_of)" = "$before" ] && ok "S13 change in otherhost only: unraid mirror main unchanged" || bad "S13 other host change"
 
 # S14 a change in this host's folder updates the mirror
 echo u2 > "$sub/unraid/flake.nix"; git -C "$sub" commit -qam s3; run
