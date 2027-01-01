@@ -16,4 +16,4 @@ GUEST_NET=10.77.0.0/24
 GUEST_GW=10.77.0.1
 
 # Seconds to wait for the guest to power off before a forced kill.
-STOP_TIMEOUT=120
+STOP_TIMEOUT=60

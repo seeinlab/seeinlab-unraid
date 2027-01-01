@@ -1,7 +1,18 @@
 #!/bin/bash
-# Unraid runs this before it stops services and unmounts the array. Stop the VM and wait for it,
-# so the guest disk on /mnt/user is not cut under a running guest.
+# Unraid runs this before it stops services and unmounts the array. Stop the VM, bounded to 85 s so the
+# array stop cannot hang (emhttpd waits for this hook). If the bound is hit, the recorded Cloud Hypervisor
+# pid is killed: CH runs under setsid, so the timeout alone does not reach it.
+export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"
 CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
 [ -f "$CFG" ] || exit 0
 . "$CFG"
-"$BIN/nix-down.sh" >> "${NIX_LOG:-/var/log/nix-stop.log}" 2>&1
+LOGF="${NIX_LOG:-/var/log/nix-stop.log}"
+timeout 85 "$BIN/nix-down.sh" >> "$LOGF" 2>&1
+rc=$?
+if [ "$rc" -ne 0 ]; then
+  pid=$(cat "${RUN:-/var/run/nix}/ch.pid" 2>/dev/null || true)
+  [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null
+  echo "$(date -Is) stopping_svcs: nix-down rc=$rc, killed ch pid ${pid:-none}" >> "$LOGF"
+  logger -t nix "stop bound hit (rc=$rc): CH killed"
+fi
+exit 0

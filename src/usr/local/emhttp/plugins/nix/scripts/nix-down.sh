@@ -1,4 +1,5 @@
 #!/bin/bash
+export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"  # emhttpd hooks run with a PATH without /usr/local: mdcmd lives there
 # Stop the nix microVM and its helpers. Only touches nix resources.
 # Order: power button through the CH API, wait up to STOP_TIMEOUT, then a forced kill of the recorded PID only.
 set -uo pipefail
@@ -7,11 +8,11 @@ set -uo pipefail
 
 ch_pid=$(cat "$RUN/ch.pid" 2>/dev/null || true)
 if [ -n "$ch_pid" ] && kill -0 "$ch_pid" 2>/dev/null; then
-  curl -s --unix-socket "$RUN/api.sock" -X PUT http://localhost/api/v1/vm.power-button -o /dev/null \
+  curl -s --max-time 5 --unix-socket "$RUN/api.sock" -X PUT http://localhost/api/v1/vm.power-button -o /dev/null \
     -w "power button: %{http_code}\n" 2>/dev/null
-  for _ in $(seq 1 "$STOP_TIMEOUT"); do kill -0 "$ch_pid" 2>/dev/null || break; sleep 1; done
+  for _ in $(seq 1 "${STOP_TIMEOUT:-60}"); do kill -0 "$ch_pid" 2>/dev/null || break; sleep 1; done
   if kill -0 "$ch_pid" 2>/dev/null; then
-    echo "guest still running after ${STOP_TIMEOUT}s, forcing ch pid $ch_pid"
+    echo "guest still running after ${STOP_TIMEOUT:-60}s, forcing ch pid $ch_pid"
     kill -KILL "$ch_pid" 2>/dev/null
   fi
 fi

@@ -1,4 +1,0 @@
-#!/bin/bash
-# Unraid runs this when the array starts. It only hands off: scripts/nix-autostart.sh waits for the array
-# to be usable and then starts the VM, in the background, so emhttpd is never blocked.
-setsid nohup /usr/local/emhttp/plugins/nix/scripts/nix-autostart.sh >> /var/log/nix-autostart.log 2>&1 < /dev/null &

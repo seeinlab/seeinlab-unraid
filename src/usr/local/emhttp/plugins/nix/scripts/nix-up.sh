@@ -1,4 +1,5 @@
 #!/bin/bash
+export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"  # emhttpd hooks run with a PATH without /usr/local: mdcmd lives there
 # Start the nix microVM on Unraid. Run as root on the host.
 # Order: NAT, virtiofsd (state share), Cloud Hypervisor (guest), vsock dispatcher listener.
 set -euo pipefail

@@ -58,4 +58,7 @@ printf '%s\n' '*/10 * * * * /bin/bash /usr/local/emhttp/plugins/nix/scripts/pull
   > "$ROOT/boot/config/plugins/dynamix/nix-pull.cron"
 if [ -n "${PLUGIN_VERSION:-}" ]; then echo "$PLUGIN_VERSION" > "$FLASH/installed.version"; fi
 
+# array_started fired before the disks were mounted and is no longer shipped: remove the stale copy.
+rm -f "$PLUG/event/array_started"
+
 echo "nix: installed; root disk and state left as they were"

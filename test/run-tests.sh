@@ -74,19 +74,19 @@ UP
 chmod +x "$work/home/bin/nix-up.sh"
 AS="$root/usr/local/emhttp/plugins/nix/scripts/nix-autostart.sh"
 printf 'BIN=%s\nRUN=%s\nLOG=%s\nAUTOSTART=no\n' "$work/home/bin" "$work/run" "$work/home/log" > "$work/nix.cfg"
-NIX_CFG=$work/nix.cfg NIX_ARRAY_CMD=true bash "$AS"
+NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD=true bash "$AS"
 sleep 1; check "T5a autostart off: nothing started" test ! -e "$work/home/started.marker"
 printf 'BIN=%s\nRUN=%s\nLOG=%s\nAUTOSTART=yes\n' "$work/home/bin" "$work/run" "$work/home/log" > "$work/nix.cfg"
-NIX_CFG=$work/nix.cfg NIX_ARRAY_CMD=true bash "$AS"
+NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD=true bash "$AS"
 check "T5b autostart on, array up: VM start launched" test -e "$work/home/started.marker"
 # the array comes up 3 s after the event: the start waits, then runs once
 rm -f "$work/home/started.marker"; flag=$work/array.up
-(sleep 3; touch "$flag") & NIX_CFG=$work/nix.cfg NIX_ARRAY_CMD="test -f $flag" bash "$AS"
+(sleep 3; touch "$flag") & NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD="test -f $flag" bash "$AS"
 check "T5c array comes up late: start waits, then runs" test -e "$work/home/started.marker"
 # the array never comes up: no start, and the log says so
 rm -f "$work/home/started.marker" "$flag"
-NIX_CFG=$work/nix.cfg NIX_ARRAY_CMD="test -f $flag" NIX_ARRAY_WAIT=3 bash "$AS"
-check "T5d array never up: no start, logged" bash -c "[ ! -e '$work/home/started.marker' ] && grep -q 'array not up' '$work/home/log/autostart.log'"
+NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD="test -f $flag" NIX_ARRAY_WAIT=3 bash "$AS"
+check "T5d array never up: no start, logged" bash -c "[ ! -e '$work/home/started.marker' ] && grep -q 'disks not up' '$work/autostart.log'"
 
 # T6 remove keeps the flash config and the share
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1
