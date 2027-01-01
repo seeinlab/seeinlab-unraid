@@ -80,6 +80,6 @@ Containers and networks created by the plugin carry the label `nix.owner=nix`. T
 
 ## Config repo and mirror
 
-`repo-sync.sh` fetches the repo set in `REPO_URL`, branch `REPO_BRANCH`. When `REPO_SUBDIR` is set, only that folder is taken as the root of the mirror (a subtree split), so one shared repo can hold several hosts. The mirror is always `main`, so the guest config does not change when the repo changes. The sync takes a lock, so the cron and Start never run it at the same time.
+`repo-sync.sh` fetches the repo set in `REPO_URL`, branch `REPO_BRANCH`. The mirror is the whole repo, with no folder filter, so one shared repo can hold several hosts. The mirror is always `main`, so the guest config does not change when the repo changes. The sync takes a lock, so the cron and Start never run it at the same time.
 
 See [configuration.md](configuration.md) for the settings and [operations.md](operations.md) for how a repo change reaches the guest.
