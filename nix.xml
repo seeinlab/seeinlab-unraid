@@ -3,6 +3,7 @@
 <Plugin>
   <Name>nix</Name>
   <PluginURL>https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/nix.plg</PluginURL>
+  <PluginAuthor>seeinlab</PluginAuthor>
   <!-- Approved host: raw.githubusercontent.com. The PNG is committed in the repo. -->
   <Icon>https://raw.githubusercontent.com/seeinlab/seeinlab-unraid/main/src/usr/local/emhttp/plugins/nix/images/nixos.png</Icon>
   <!-- Support topic on the Unraid forums (Plugins and Apps). -->
