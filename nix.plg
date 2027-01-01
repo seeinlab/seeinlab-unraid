@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.51">
+  <!ENTITY version   "2026.12.52">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
-  <!ENTITY sha256    "b420d2819d554502c91cd37eeb4703372f46430f788be3b26bbadede7d1a3788">
+  <!ENTITY sha256    "7dd295a21a1374b9196c90ca982288ed1db75ed42c0fc4b5355f6ebe43025032">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,9 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.52
+- Cron jobs (repo sync and release pull) do nothing while /mnt/user is not mounted. Before, they created folders and logs on the root filesystem under the share mount.
+- The pull cron line no longer redirects into /mnt/user; the pull writes its own log.
 ### 2026.12.51
 - Array start follows kata-containers: the VM starts from the disks_mounted event (array_started fires before the disks are mounted), in a bounded background run. The started hook is gone.
 - nix-up refuses to start while /mnt/user is not mounted.

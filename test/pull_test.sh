@@ -30,7 +30,7 @@ STUB
   chmod +x "$work/plugin-stub"
 }
 run_pull() {  # run_pull <source dir> <state dir>
-  NIX_PULL_SOURCE=$1 NIX_STATE=$2 NIX_PLUGIN_CMD="$work/plugin-stub" STUB_LOG="$work/calls.log" \
+  NIX_MNT=1 NIX_PULL_LOG="$work/pull.log" NIX_PULL_SOURCE=$1 NIX_STATE=$2 NIX_PLUGIN_CMD="$work/plugin-stub" STUB_LOG="$work/calls.log" \
     bash "$script" >"$work/out.log" 2>&1
 }
 calls() { [ -f "$work/calls.log" ] && wc -l < "$work/calls.log" || echo 0; }

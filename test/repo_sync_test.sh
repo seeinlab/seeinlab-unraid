@@ -27,7 +27,7 @@ REPO_AUTH_FILE="$3"
 CFG
 }
 mirror=$work/home/state/comin/nix.git
-run() { NIX_CFG=$work/nix.cfg REPO_SYNC_LOG=$work/sync.log MIRROR=$mirror bash "$script" > "$work/out" 2>&1; echo $? > "$work/rc"; }
+run() { NIX_MNT=1 NIX_CFG=$work/nix.cfg REPO_SYNC_LOG=$work/sync.log MIRROR=$mirror bash "$script" > "$work/out" 2>&1; echo $? > "$work/rc"; }
 rc() { cat "$work/rc"; }
 main_of() { git --git-dir="$mirror" rev-parse -q --verify main 2>/dev/null || echo none; }
 
@@ -117,6 +117,11 @@ echo u3 > "$sub/unraid/flake.nix"; git -C "$sub" commit -qam s4; run
 # S19 remote unreachable on the fast path: fails, mirror kept
 mkcfg "file://$work/gone" main ""; printf 'REPO_SUBDIR="unraid"\n' >> "$work/nix.cfg"; before=$(main_of); run
 [ "$(rc)" != 0 ] && [ "$(main_of)" = "$before" ] && ok "S19 unreachable remote: fails, mirror kept" || bad "S19 unreachable"
+
+# S20 the array is down (no NIX_MNT): the sync is skipped, nothing is created under /mnt/user
+skip=$work/skip.log; rm -f "$skip"
+env -u NIX_MNT NIX_CFG=$work/nix.cfg NIX_SKIP_LOG=$skip MIRROR=$work/never/nix.git REPO_SYNC_LOG=$work/sync2.log bash "$script" > "$work/out20" 2>&1; rc20=$?
+[ "$rc20" = 0 ] && grep -q "sync skipped" "$skip" && [ ! -e "$work/never" ] && ok "S20 array down: sync skipped, nothing created" || bad "S20 array down guard"
 
 echo "---"; echo "passed: $pass  failed: $fail"
 [ "$fail" -eq 0 ]

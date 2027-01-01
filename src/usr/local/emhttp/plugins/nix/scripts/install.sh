@@ -53,7 +53,7 @@ done
 # 4. Host pull: cron on the flash runs the pull every 10 minutes (Unraid merges dynamix/*.cron into root's crontab).
 #    PLUGIN_VERSION, when set by the .plg, is recorded as installed so the pull does not reinstall the same release.
 mkdir -p "$ROOT/boot/config/plugins/dynamix"
-printf '%s\n' '*/10 * * * * /bin/bash /usr/local/emhttp/plugins/nix/scripts/pull-release.sh >> /mnt/user/system/nix/log/pull.log 2>&1' \
+printf '%s\n' '*/10 * * * * /bin/bash /usr/local/emhttp/plugins/nix/scripts/pull-release.sh >/dev/null 2>&1' \
   '*/10 * * * * /mnt/user/system/nix/bin/repo-sync.sh >/dev/null 2>&1' \
   > "$ROOT/boot/config/plugins/dynamix/nix-pull.cron"
 if [ -n "${PLUGIN_VERSION:-}" ]; then echo "$PLUGIN_VERSION" > "$FLASH/installed.version"; fi

@@ -12,7 +12,14 @@ PLUGIN_CMD=${NIX_PLUGIN_CMD:-/usr/local/emhttp/plugins/dynamix.plugin.manager/sc
 STATE=${NIX_STATE:-/boot/config/plugins/nix}
 work=$(mktemp -d /tmp/nix-pull.XXXX)
 trap 'rm -rf "$work"' EXIT
-log() { echo "$(date -Is) $*"; }
+# Cron runs this every 10 minutes, also while the array is down: then skip and log to /var/log, and never
+# create anything under /mnt/user. NIX_MNT is the test override (the test machine has no array).
+if [ -z "${NIX_MNT:-}" ] && ! mountpoint -q /mnt/user; then
+  echo "$(date -Is) pull: /mnt/user is not mounted, pull skipped" >> /var/log/nix-pull.log
+  exit 0
+fi
+PULL_LOG=${NIX_PULL_LOG:-/mnt/user/system/nix/log/pull.log}
+log() { echo "$(date -Is) $*" | tee -a "$PULL_LOG"; }
 # Unraid has no python: read "tag_name" from the GitHub release JSON with sed (first match on stdin).
 tag_of() { sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' | head -n 1; }
 
