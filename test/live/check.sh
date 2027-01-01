@@ -17,7 +17,7 @@ bad() { echo "FAIL  $1"; fail=$((fail+1)); }
 r() { ssh -o BatchMode=yes -i "$KEY" "$HOST" "$@" 2>/dev/null; }
 
 [ "$(r cat /boot/config/plugins/nix/installed.version)" = "$VERSION" ] && ok "installed version is $VERSION" || bad "installed version is not $VERSION"
-for h in array_started started stopping_svcs; do
+for h in disks_mounted stopping_svcs; do
   r test -x /usr/local/emhttp/plugins/nix/event/$h && ok "event hook $h installed" || bad "event hook $h missing"
 done
 for s in nix-up.sh nix-down.sh repo-sync.sh nix-procs.sh; do
