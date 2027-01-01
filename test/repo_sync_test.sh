@@ -83,39 +83,39 @@ mkcfg "file://$up" main "$work/open.key"; run
 # S11 the log records each run
 grep -q "repo-sync: main" "$work/sync.log" && grep -q "mirror kept" "$work/sync.log" && ok "S11 log has success and failure lines" || bad "S11 log"
 
-# S12 the mirror is the whole repo: both folders are in its main, at the top level
+# S12 REPO_SUBDIR: the mirror main is the folder's history, with the folder at the top
 sub=$work/shared; git init -q -b main "$sub"; mkdir -p "$sub/unraid" "$sub/otherhost"
 echo u1 > "$sub/unraid/flake.nix"; echo h1 > "$sub/otherhost/flake.nix"; git -C "$sub" add -A; git -C "$sub" commit -qm s1
-mkcfg "file://$sub" main ""; run
-[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:unraid/flake.nix 2>/dev/null)" = "u1" ] && [ "$(git --git-dir="$mirror" show main:otherhost/flake.nix 2>/dev/null)" = "h1" ] \
-  && ok "S12 whole repo: mirror main has every folder" || bad "S12 whole repo"
-
-# S13 a change in another folder now changes the mirror main (no folder filter)
-before=$(main_of); echo h2 > "$sub/otherhost/flake.nix"; git -C "$sub" commit -qam s2; run
-[ "$(rc)" = 0 ] && [ "$(main_of)" != "$before" ] && [ "$(git --git-dir="$mirror" show main:otherhost/flake.nix)" = "h2" ] && ok "S13 change in any folder: mirror updated" || bad "S13 whole repo update"
-
-# S14 a change in the unraid folder updates the mirror
-echo u2 > "$sub/unraid/flake.nix"; git -C "$sub" commit -qam s3; run
-[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:unraid/flake.nix)" = "u2" ] && ok "S14 change in unraid folder: mirror updated" || bad "S14 folder update"
-
-# S15 a branch that does not exist: fails, mirror kept
-mkcfg "file://$sub" nobranch ""; before=$(main_of); run
-[ "$(rc)" != 0 ] && [ "$(main_of)" = "$before" ] && ok "S15 missing branch: fails, mirror kept" || bad "S15 missing branch"
-
-# S16 an old config with REPO_SUBDIR still set is ignored: the mirror is still the whole repo
 mkcfg "file://$sub" main ""; printf 'REPO_SUBDIR="unraid"\n' >> "$work/nix.cfg"; run
-[ "$(rc)" = 0 ] && [ -n "$(git --git-dir="$mirror" ls-tree --name-only main otherhost 2>/dev/null)" ] && ok "S16 REPO_SUBDIR in an old config is ignored" || bad "S16 REPO_SUBDIR ignored"
+[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:flake.nix 2>/dev/null)" = "u1" ] && [ -z "$(git --git-dir="$mirror" ls-tree --name-only main otherhost 2>/dev/null)" ] \
+  && ok "S12 REPO_SUBDIR=unraid: mirror root is the unraid folder" || bad "S12 subdir root"
+
+# S13 a change in another host's folder does not change this host's mirror main (same commit history filtered)
+before=$(main_of); echo h2 > "$sub/otherhost/flake.nix"; git -C "$sub" commit -qam s2; run
+[ "$(rc)" = 0 ] && [ "$(main_of)" = "$before" ] && ok "S13 change in otherhost only: unraid mirror main unchanged" || bad "S13 other host change"
+
+# S14 a change in this host's folder updates the mirror
+echo u2 > "$sub/unraid/flake.nix"; git -C "$sub" commit -qam s3; run
+[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:flake.nix)" = "u2" ] && ok "S14 change in unraid folder: mirror updated" || bad "S14 folder update"
+
+# S15 a folder that does not exist: fails, mirror kept
+mkcfg "file://$sub" main ""; printf 'REPO_SUBDIR="buildhost"\n' >> "$work/nix.cfg"; before=$(main_of); run
+[ "$(rc)" != 0 ] && [ "$(main_of)" = "$before" ] && grep -q "not found" "$work/out" && ok "S15 missing folder: fails, mirror kept" || bad "S15 missing folder"
+
+# S16 refused folder names
+mkcfg "file://$sub" main ""; printf 'REPO_SUBDIR="../etc"\n' >> "$work/nix.cfg"; run
+[ "$(rc)" != 0 ] && grep -q "refused REPO_SUBDIR" "$work/out" && ok "S16 REPO_SUBDIR with .. refused" || bad "S16 subdir refused"
 
 # S17 nothing new upstream: the fast path reports unchanged and keeps the mirror
-mkcfg "file://$sub" main ""; run; before=$(main_of)
+mkcfg "file://$sub" main ""; printf 'REPO_SUBDIR="unraid"\n' >> "$work/nix.cfg"; run; before=$(main_of)
 run; [ "$(rc)" = 0 ] && grep -q "repo-sync: unchanged" "$work/sync.log" && [ "$(main_of)" = "$before" ] && ok "S17 nothing new: fast path, mirror unchanged" || bad "S17 fast path"
 
-# S18 a new commit is picked up after the fast path was taken
+# S18 a new commit in this folder is picked up after the fast path was taken
 echo u3 > "$sub/unraid/flake.nix"; git -C "$sub" commit -qam s4; run
-[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:unraid/flake.nix)" = "u3" ] && ok "S18 new commit: fast path lets it through" || bad "S18 new commit after fast path"
+[ "$(rc)" = 0 ] && [ "$(git --git-dir="$mirror" show main:flake.nix)" = "u3" ] && ok "S18 new commit: fast path lets it through" || bad "S18 new commit after fast path"
 
 # S19 remote unreachable on the fast path: fails, mirror kept
-mkcfg "file://$work/gone" main ""; before=$(main_of); run
+mkcfg "file://$work/gone" main ""; printf 'REPO_SUBDIR="unraid"\n' >> "$work/nix.cfg"; before=$(main_of); run
 [ "$(rc)" != 0 ] && [ "$(main_of)" = "$before" ] && ok "S19 unreachable remote: fails, mirror kept" || bad "S19 unreachable"
 
 echo "---"; echo "passed: $pass  failed: $fail"

@@ -17,7 +17,7 @@ Writes `dist/nix-2026.12.47-x86_64-1.txz` and its `.sha256`. The archive is repr
 | Command | Covers | Needs |
 |---|---|---|
 | `bash test/run-tests.sh` | Install, upgrade keeps settings, bad checksum refused, remove keeps data, cron, icon, settings merge, leftover process stop, host pull (6 cases), settings validation (PHP, when `php` is in PATH) | bash, tar, sha256sum. Never touches `/boot`, `/mnt/user`, iptables or a VM |
-| `bash test/repo_sync_test.sh` | Repo sync: whole-repo mirror, fast path, auth refusals, failed fetch keeps the mirror | git, bash. Uses local `file://` repos |
+| `bash test/repo_sync_test.sh` | Repo sync: subtree split, fast path, auth refusals, failed fetch keeps the mirror | git, bash. Uses local `file://` repos |
 | `php test/settings_test.php` | Settings validation and atomic save | PHP 8 |
 
 `run-tests.sh` builds the package first, so it tests what `src/` contains now.
@@ -29,7 +29,7 @@ These run against a real Unraid host. They change nothing unless noted.
 - **`test/live/check.sh`** (read only). Checks the installed version, hooks, scripts, kernel checksums against the release, autostart, repo token mode, the running VM, Docker, and the guest's status file.
 
   ```
-  HOST=root@<host> KEY=~/.ssh/<key> bash test/live/check.sh
+  HOST=root@<host> KEY=~/.ssh/<key> EXPECT_SUBDIR=unraid bash test/live/check.sh
   ```
 
   Kernel checks use `dist/release/SHA256SUMS`. Copy it there from the release, or the kernel line fails.

@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.50">
+  <!ENTITY version   "2026.12.51">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
-  <!ENTITY sha256    "1a9de16581ec557bc4911e5f33e0754cff4422e5a9ebd664627b133bf215e5eb">
+  <!ENTITY sha256    "b420d2819d554502c91cd37eeb4703372f46430f788be3b26bbadede7d1a3788">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,12 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.51
+- Array start follows kata-containers: the VM starts from the disks_mounted event (array_started fires before the disks are mounted), in a bounded background run. The started hook is gone.
+- nix-up refuses to start while /mnt/user is not mounted.
+- Array stop: stopping_svcs is bounded (timeout 90) and logs a failure. The default STOP_TIMEOUT for new installs is 60.
+- PATH includes /usr/local/sbin in the hooks and scripts (mdcmd lives there).
+- Leftover hooks from earlier versions are removed on install.
 ### 2026.12.50
 - Start is serialized: a second start while one runs is refused (no racing virtiofsd or VM processes).
 - Settings page: the note for AUTOSTART describes the behaviour (the owner-only test note is gone).

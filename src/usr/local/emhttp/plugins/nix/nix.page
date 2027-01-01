@@ -47,7 +47,7 @@ function field($name, $label, $cfg, $hint = '') {
 <?= field('STOP_TIMEOUT', 'Stop timeout (s)', $cfg, '30 to 600') ?>
 <?= field('REPO_URL', 'GitOps repository URL', $cfg, 'file:// or ssh:// or https://') ?>
 <?= field('REPO_BRANCH', 'Branch', $cfg, 'main') ?>
-<tr><td>Guest machine</td><td><small>unraid: the flake output nixosConfigurations.unraid in the repo</small></td></tr>
+<?= field('REPO_SUBDIR', 'Folder of this host in the repo', $cfg, 'e.g. unraid; empty = whole repo') ?>
 <?= field('REPO_AUTH_FILE', 'Repository auth file', $cfg, 'path under /boot/config/plugins/nix/; the secret stays in that file') ?>
 </table>
 <p><button type="submit">Save settings</button></p>

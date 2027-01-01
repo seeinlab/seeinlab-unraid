@@ -64,8 +64,12 @@ check('S9 saved file is valid bash that sets the same values',
   (int)trim(shell_exec('bash -c ' . escapeshellarg('. ' . escapeshellarg($path) . '; echo "$RAM_MB"'))) === 6144);
 array_map('unlink', glob("$dir/*")); @rmdir($dir);
 
-[, $e] = nix_validate(ok_input([]));
-check('V16 REPO_SUBDIR is no longer a setting (whole repo)', !array_key_exists('REPO_SUBDIR', nix_editable()));
+[, $e] = nix_validate(ok_input(['REPO_SUBDIR' => 'unraid']));
+check('V16 REPO_SUBDIR unraid accepted', !isset($e['REPO_SUBDIR']));
+[, $e] = nix_validate(ok_input(['REPO_SUBDIR' => '../etc']));
+check('V17 REPO_SUBDIR with .. refused', isset($e['REPO_SUBDIR']));
+[, $e] = nix_validate(ok_input(['REPO_SUBDIR' => 'a/b']));
+check('V18 REPO_SUBDIR with a slash refused', isset($e['REPO_SUBDIR']));
 
 echo "---\npassed: $pass  failed: $fail\n";
 exit($fail ? 1 : 0);
