@@ -13,5 +13,7 @@ mkdir -p "$LOG_DIR" 2>/dev/null || true
 # A running VM is left alone (nix-up stops the helpers of an earlier start first).
 chpid=$(cat "${RUN:-/var/run/nix}/ch.pid" 2>/dev/null || true)
 [ -n "$chpid" ] && kill -0 "$chpid" 2>/dev/null && exit 0
-nohup timeout 120 "${NIX_UP:-$BIN/nix-up.sh}" </dev/null >>"$LOG_DIR/disks_mounted.log" 2>&1 &
+# Copy the plugin files to the share first (the disks are mounted now), then start the VM.
+SYNC=${NIX_SHARE_SYNC:-/usr/local/emhttp/plugins/nix/scripts/share-sync.sh}
+( bash "$SYNC" && timeout 120 "${NIX_UP:-$BIN/nix-up.sh}" ) </dev/null >>"$LOG_DIR/disks_mounted.log" 2>&1 &
 exit 0

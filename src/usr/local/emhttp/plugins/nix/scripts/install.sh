@@ -10,7 +10,9 @@ FLASH=$ROOT/boot/config/plugins/nix
 HOME_DIR=$ROOT/mnt/user/system/nix
 PLUG=$ROOT/usr/local/emhttp/plugins/nix
 
-mkdir -p "$FLASH" "$HOME_DIR/bin" "$HOME_DIR/boot" "$HOME_DIR/state" "$HOME_DIR/log"
+# The share is written only when /mnt/user is mounted (share-sync.sh). Unraid re-runs this script at boot,
+# often before the array is up: then only the flash is written and the disks_mounted event copies the rest.
+mkdir -p "$FLASH"
 
 # 1. Settings: written once. Later upgrades keep the user's values, and add keys that a newer version
 #    needs (with the default value) when the flash file does not have them yet.
@@ -37,17 +39,10 @@ mkdir -p "$FLASH_ART"
 for b in cloud-hypervisor virtiofsd socat; do
   [ -f "$ARTIFACT_DIR/$b" ] && install -m 755 "$ARTIFACT_DIR/$b" "$FLASH_ART/$b"
 done
-for b in cloud-hypervisor virtiofsd socat; do
-  [ -f "$FLASH_ART/$b" ] && install -m 755 "$FLASH_ART/$b" "$HOME_DIR/bin/$b"
-done
-for s in nix-up.sh nix-down.sh nix-dispatch.sh repo-sync.sh nix-procs.sh; do
-  install -m 755 "$PLUG/scripts/$s" "$HOME_DIR/bin/$s"
-done
 
 # 3. Guest boot files: replaced when the version changes. root.raw is not touched here.
 for b in bzImage initrd cmdline; do
   [ -f "$ARTIFACT_DIR/$b" ] && install -m 644 "$ARTIFACT_DIR/$b" "$FLASH_ART/$b"
-  [ -f "$FLASH_ART/$b" ] && install -m 644 "$FLASH_ART/$b" "$HOME_DIR/boot/$b"
 done
 
 # 4. Host pull: cron on the flash runs the pull every 10 minutes (Unraid merges dynamix/*.cron into root's crontab).
@@ -60,5 +55,12 @@ if [ -n "${PLUGIN_VERSION:-}" ]; then echo "$PLUGIN_VERSION" > "$FLASH/installed
 
 # Hooks that are no longer shipped (array_started fired before the disks were mounted): remove the stale copies.
 rm -f "$PLUG/event/array_started" "$PLUG/event/started"
+
+# 5. The share: copied now when /mnt/user is mounted; otherwise the disks_mounted event does it.
+if [ -n "${NIX_MNT:-}" ] || mountpoint -q /mnt/user 2>/dev/null; then
+  ROOT="$ROOT" bash "$PLUG/scripts/share-sync.sh"
+else
+  echo "nix: /mnt/user is not mounted; the share is copied when the disks mount"
+fi
 
 echo "nix: installed; root disk and state left as they were"

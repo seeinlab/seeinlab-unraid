@@ -25,7 +25,7 @@ echo "root=LABEL=nixos" > "$art/cmdline"
 (cd "$art" && sha256sum cloud-hypervisor virtiofsd socat > SHA256SUMS)
 
 # T1 install from the package
-ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 check "T1a flash config created" test -f "$root/boot/config/plugins/nix/nix.cfg"
 check "T1b share folders created" test -d "$root/mnt/user/system/nix/state"
 check "T1c binaries on share" test -x "$root/mnt/user/system/nix/bin/cloud-hypervisor"
@@ -35,13 +35,13 @@ check "T1f dependencies persisted on flash" test -x "$root/boot/config/plugins/n
 
 # T2 settings survive a re-install (upgrade)
 echo "AUTOSTART=yes  # user choice" >> "$root/boot/config/plugins/nix/nix.cfg"
-ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 check "T2 user settings not overwritten on re-install" grep -q "user choice" "$root/boot/config/plugins/nix/nix.cfg"
 
 # T3 a bad checksum stops the install before anything is copied
 rm -f "$root/mnt/user/system/nix/bin/socat"
 echo "tampered" > "$art/socat"
-ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 check "T3 bad sha256 refuses install (socat not copied)" test ! -e "$root/mnt/user/system/nix/bin/socat"
 echo "fake socat" > "$art/socat"; (cd "$art" && sha256sum cloud-hypervisor virtiofsd socat > SHA256SUMS)
 
@@ -73,7 +73,8 @@ touch "$(dirname "$0")/../started.marker"
 UP
 chmod +x "$work/home/bin/nix-up.sh"
 HOOK="$root/usr/local/emhttp/plugins/nix/event/disks_mounted"
-hook() { NIX_CFG=$work/nix.cfg NIX_EVENT_LOG_DIR=$work/ev NIX_UP=$work/home/bin/nix-up.sh bash "$HOOK"; }
+printf 'exit 0\n' > "$work/sync-ok.sh"; printf 'exit 1\n' > "$work/sync-fail.sh"
+hook() { NIX_CFG=$work/nix.cfg NIX_EVENT_LOG_DIR=$work/ev NIX_UP=$work/home/bin/nix-up.sh NIX_SHARE_SYNC=$work/sync-ok.sh bash "$HOOK"; }
 printf 'BIN=%s\nRUN=%s\nAUTOSTART=no\n' "$work/home/bin" "$work/run" > "$work/nix.cfg"
 hook; sleep 1
 check "T5a autostart off: nothing started" test ! -e "$work/home/started.marker"
@@ -88,6 +89,22 @@ kill "$vm" 2>/dev/null; rm -f "$work/run/ch.pid"
 out=$(NIX_CFG=$work/nix.cfg bash "$root/usr/local/emhttp/plugins/nix/scripts/nix-up.sh" 2>&1); rc=$?
 check "T5d nix-up refuses while /mnt/user is not mounted" bash -c "[ $rc -ne 0 ] && grep -q 'not mounted' <<< '$out'"
 
+# T15 the array is down at install (boot): the flash is written, nothing is created under /mnt/user
+down=$work/down; mkdir -p "$down"; cp -r "$root/." "$down/" 2>/dev/null || true
+rm -rf "$down/mnt/user"
+ROOT=$down ARTIFACT_DIR=$art bash "$down/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+check "T15a array down: flash written" test -f "$down/boot/config/plugins/nix/nix.cfg"
+check "T15b array down: no folder created under /mnt/user" test ! -e "$down/mnt/user"
+# T16 share-sync refuses while /mnt/user is not mounted, and copies when it is
+ROOT=$down bash "$down/usr/local/emhttp/plugins/nix/scripts/share-sync.sh" >/dev/null 2>&1; rc16=$?
+check "T16a share-sync refuses when /mnt/user is down" test "$rc16" -ne 0 -a ! -e "$down/mnt/user"
+NIX_MNT=1 ROOT=$down bash "$down/usr/local/emhttp/plugins/nix/scripts/share-sync.sh" >/dev/null 2>&1
+check "T16b share-sync copies the flash files to the share" test -x "$down/mnt/user/system/nix/bin/nix-up.sh" -a -x "$down/mnt/user/system/nix/bin/cloud-hypervisor"
+# T17 the start waits for the share copy: a failed copy means no VM start
+rm -rf "$down/mnt/user"; mkdir -p "$work/home/bin"
+NIX_CFG=$work/nix.cfg NIX_EVENT_LOG_DIR=$work/ev NIX_UP=$work/home/bin/nix-up.sh NIX_SHARE_SYNC=$work/sync-fail.sh bash "$HOOK"; sleep 2
+check "T17 sync fails: VM not started" test ! -e "$work/home/started.marker"
+
 # T6 remove keeps the flash config and the share
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1
 check "T6a flash config kept after remove" test -f "$root/boot/config/plugins/nix/nix.cfg"
@@ -96,7 +113,7 @@ check "T6b guest folder kept after remove" test -d "$root/mnt/user/system/nix/bo
 # T6c-e remove keeps config, logs, guest disk and state; drops only the downloaded dependencies
 mkdir -p "$root/mnt/user/system/nix/log" "$root/mnt/user/system/nix/state"
 echo "pull ok" > "$root/mnt/user/system/nix/log/pull.log"; echo disk > "$root/mnt/user/system/nix/boot/root.raw"
-ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1
 check "T6c running copies removed from the share" test ! -e "$root/mnt/user/system/nix/bin/cloud-hypervisor"
 check "T6f flash dependencies kept after remove" test -x "$root/boot/config/plugins/nix/artifacts/cloud-hypervisor"
@@ -105,12 +122,12 @@ check "T6e guest disk and state kept after remove" test -f "$root/mnt/user/syste
 
 # T11 an upgrade adds keys that the flash config does not have yet, and keeps the existing values
 printf 'AUTOSTART=yes\nRAM_MB=4096\n' > "$root/boot/config/plugins/nix/nix.cfg"
-ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root ARTIFACT_DIR=$art bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 check "T11a existing value kept (AUTOSTART=yes)" grep -qx "AUTOSTART=yes" "$root/boot/config/plugins/nix/nix.cfg"
 check "T11b missing key added (STOP_TIMEOUT)" grep -q "^STOP_TIMEOUT=" "$root/boot/config/plugins/nix/nix.cfg"
 
 # T8 install wires the host pull: cron line on flash, installed version recorded from the .plg
-ROOT=$root ARTIFACT_DIR=$art PLUGIN_VERSION=2026.12.30 bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
+NIX_MNT=1 ROOT=$root ARTIFACT_DIR=$art PLUGIN_VERSION=2026.12.30 bash "$root/usr/local/emhttp/plugins/nix/scripts/install.sh" >/dev/null 2>&1
 check "T8a cron line written to flash" grep -q "pull-release.sh" "$root/boot/config/plugins/dynamix/nix-pull.cron"
 check "T8b installed version recorded" grep -qx "2026.12.30" "$root/boot/config/plugins/nix/installed.version"
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1

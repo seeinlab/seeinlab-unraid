@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.52">
+  <!ENTITY version   "2026.12.53">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
-  <!ENTITY sha256    "7dd295a21a1374b9196c90ca982288ed1db75ed42c0fc4b5355f6ebe43025032">
+  <!ENTITY sha256    "50e6835dd90bbff054593b6da2cc111500635feed78be1d40da9df1f3c2c2e01">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,9 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.53
+- Install does not write to the share while /mnt/user is not mounted (Unraid re-runs the install at boot, before the array is up). The share is copied by share-sync.sh, from the disks_mounted event or from install when the array is up.
+- The VM start copies the plugin files to the share first; a failed copy means no start.
 ### 2026.12.52
 - Cron jobs (repo sync and release pull) do nothing while /mnt/user is not mounted. Before, they created folders and logs on the root filesystem under the share mount.
 - The pull cron line no longer redirects into /mnt/user; the pull writes its own log.
