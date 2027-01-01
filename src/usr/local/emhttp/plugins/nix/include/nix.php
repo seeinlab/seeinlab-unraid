@@ -16,7 +16,6 @@ function nix_editable() {
     'STOP_TIMEOUT'    => ['type' => 'int', 'min' => 30, 'max' => 600, 'default' => 120],
     'REPO_URL'        => ['type' => 'url', 'default' => ''],
     'REPO_BRANCH'     => ['type' => 'branch', 'default' => 'main'],
-    'REPO_SUBDIR'     => ['type' => 'subdir', 'default' => ''],
     'REPO_AUTH_FILE'  => ['type' => 'authfile', 'default' => ''],
   ];
 }
@@ -70,10 +69,6 @@ function nix_validate(array $in) {
       case 'branch':
         if (!preg_match('#^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$#', $raw) || strpos($raw, '..') !== false)
           $errors[$k] = "plain branch name, for example main";
-        break;
-      case 'subdir':
-        if ($raw !== '' && (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/', $raw) || strpos($raw, '..') !== false))
-          $errors[$k] = "one folder name, for example unraid (empty = whole repo)";
         break;
       case 'authfile':
         if ($raw !== '' && (!preg_match('#^/boot/config/plugins/nix/[A-Za-z0-9._/-]+$#', $raw) || strpos($raw, '..') !== false))
