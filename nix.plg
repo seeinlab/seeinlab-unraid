@@ -108,6 +108,7 @@
 <!-- Package: scripts, event hooks, settings page and handlers. Small, installed to RAM by upgradepkg. -->
 <FILE Name="&flash;/&name;-&version;-x86_64-1.txz">
 <URL>&base;/&name;-&version;-x86_64-1.txz</URL>
+<SHA256>&sha256;</SHA256>
 </FILE>
 
 <!-- Install: verify the package, fetch the artifacts to the share, check them, install, then remove the download folder. -->
