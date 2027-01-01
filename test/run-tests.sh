@@ -109,6 +109,23 @@ check "T17 sync fails: VM not started" test ! -e "$work/home/started.marker"
 check "T19 nix.plg downloads to RAM and creates no share folder outside the mount guard" bash -c "! grep -q 'DL=\"&home;/dl\"' '$here/nix.plg' && ! grep -q '^mkdir -p \"&home;' '$here/nix.plg'"
 check "T18 nix.plg root disk step is guarded by the mount" bash -c "awk '/root.raw.gz/ && /curl/ {f=1} END{exit !f}' '$here/nix.plg' && grep -q 'if mountpoint -q /mnt/user; then' '$here/nix.plg'"
 
+# T20 the repo sync retry: keeps trying until the repo answers, then stops; gives up after the last try
+cat > "$work/sync-flaky.sh" <<'S'
+#!/bin/bash
+n=$(cat "$NIX_TEST_COUNT" 2>/dev/null || echo 0); n=$((n+1)); echo "$n" > "$NIX_TEST_COUNT"
+[ "$n" -ge 3 ]
+S
+cat > "$work/sync-never.sh" <<'S'
+#!/bin/bash
+exit 1
+S
+printf 'BIN=%s\nLOG=%s\n' "$work/home/bin" "$work/home/log" > "$work/nix.cfg"
+RETRY="$root/usr/local/emhttp/plugins/nix/scripts/repo-sync-retry.sh"
+NIX_CFG=$work/nix.cfg NIX_SYNC_CMD="$work/sync-flaky.sh" NIX_SYNC_WAIT=0 NIX_SYNC_TRIES=5 NIX_SYNC_RETRY_LOG=$work/retry.log NIX_TEST_COUNT=$work/count bash "$RETRY" >/dev/null 2>&1
+check "T20a repo down twice: retry succeeds on the third try" bash -c "[ \"\$(cat '$work/count')\" = 3 ] && grep -q 'synced on attempt 3' '$work/retry.log'"
+NIX_CFG=$work/nix.cfg NIX_SYNC_CMD="$work/sync-never.sh" NIX_SYNC_WAIT=0 NIX_SYNC_TRIES=3 NIX_SYNC_RETRY_LOG=$work/retry2.log bash "$RETRY" >/dev/null 2>&1; rc20=$?
+check "T20b repo never up: gives up after the last try" bash -c "[ $rc20 -ne 0 ] && grep -q 'not synced after 3 attempts' '$work/retry2.log'"
+
 # T6 remove keeps the flash config and the share
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1
 check "T6a flash config kept after remove" test -f "$root/boot/config/plugins/nix/nix.cfg"

@@ -16,4 +16,7 @@ chpid=$(cat "${RUN:-/var/run/nix}/ch.pid" 2>/dev/null || true)
 # Copy the plugin files to the share first (the disks are mounted now), then start the VM.
 SYNC=${NIX_SHARE_SYNC:-/usr/local/emhttp/plugins/nix/scripts/share-sync.sh}
 ( bash "$SYNC" && timeout 120 "${NIX_UP:-$BIN/nix-up.sh}" ) </dev/null >>"$LOG_DIR/disks_mounted.log" 2>&1 &
+# The repo (Forgejo, a Docker container) may come up after the VM: retry the mirror sync in the background.
+RETRY=${NIX_SYNC_RETRY:-/usr/local/emhttp/plugins/nix/scripts/repo-sync-retry.sh}
+nohup bash "$RETRY" </dev/null >>"$LOG_DIR/disks_mounted.log" 2>&1 &
 exit 0

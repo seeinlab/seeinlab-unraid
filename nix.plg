@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.55">
+  <!ENTITY version   "2026.12.56">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
-  <!ENTITY sha256    "50e6835dd90bbff054593b6da2cc111500635feed78be1d40da9df1f3c2c2e01">
+  <!ENTITY sha256    "3a8677b408205e6ac59942d8d55e9f96d408dae6cc4ff087b04189afa7ce4384">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,8 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.56
+- The repo sync retries in the background after the VM starts (every minute, up to 20 tries), so the mirror follows Forgejo when it comes up after the boot.
 ### 2026.12.55
 - The install downloads to RAM, not to the share: the install at boot no longer creates folders on the root filesystem under /mnt/user.
 ### 2026.12.54
