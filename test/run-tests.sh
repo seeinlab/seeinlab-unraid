@@ -105,6 +105,9 @@ rm -rf "$down/mnt/user"; mkdir -p "$work/home/bin"
 NIX_CFG=$work/nix.cfg NIX_EVENT_LOG_DIR=$work/ev NIX_UP=$work/home/bin/nix-up.sh NIX_SHARE_SYNC=$work/sync-fail.sh bash "$HOOK"; sleep 2
 check "T17 sync fails: VM not started" test ! -e "$work/home/started.marker"
 
+# T18 the root disk step in nix.plg runs only with /mnt/user mounted (boot install must not write to the root filesystem)
+check "T18 nix.plg root disk step is guarded by the mount" bash -c "awk '/root.raw.gz/ && /curl/ {f=1} END{exit !f}' '$here/nix.plg' && grep -q 'if mountpoint -q /mnt/user; then' '$here/nix.plg'"
+
 # T6 remove keeps the flash config and the share
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1
 check "T6a flash config kept after remove" test -f "$root/boot/config/plugins/nix/nix.cfg"

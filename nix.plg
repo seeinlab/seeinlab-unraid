@@ -2,7 +2,7 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.53">
+  <!ENTITY version   "2026.12.54">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
   <!ENTITY sha256    "50e6835dd90bbff054593b6da2cc111500635feed78be1d40da9df1f3c2c2e01">
@@ -22,6 +22,8 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.54
+- The install at boot (array not mounted) no longer writes the root disk (a 4 GB copy) onto the root filesystem under /mnt/user.
 ### 2026.12.53
 - Install does not write to the share while /mnt/user is not mounted (Unraid re-runs the install at boot, before the array is up). The share is copied by share-sync.sh, from the disks_mounted event or from install when the array is up.
 - The VM start copies the plugin files to the share first; a failed copy means no start.
@@ -132,12 +134,18 @@ sha256sum -c SHA256SUMS
 ARTIFACT_DIR="$DL" PLUGIN_VERSION="&version;" /usr/local/emhttp/plugins/&name;/scripts/install.sh
 
 # Root disk: only when there is none. An existing root.raw is guest state and is never replaced,
-# so the 700 MB root image is downloaded only for a first install.
-if [ ! -f "&home;/boot/root.raw" ]; then
-  curl -fL --retry 3 -o root.raw.gz "&base;/root.raw.gz"
-  grep 'root.raw.gz' SHA256SUMS.full | sha256sum -c -
-  gunzip -c root.raw.gz > "&home;/boot/root.raw.new"
-  mv "&home;/boot/root.raw.new" "&home;/boot/root.raw"
+# so the 700 MB root image is downloaded only for a first install. Unraid also runs this install at boot,
+# before the array is mounted: then &home; is on the root filesystem, so nothing is written there.
+if mountpoint -q /mnt/user; then
+  if [ ! -f "&home;/boot/root.raw" ]; then
+    curl -fL --retry 3 -o root.raw.gz "&base;/root.raw.gz"
+    grep 'root.raw.gz' SHA256SUMS.full | sha256sum -c -
+    mkdir -p "&home;/boot"
+    gunzip -c root.raw.gz > "&home;/boot/root.raw.new"
+    mv "&home;/boot/root.raw.new" "&home;/boot/root.raw"
+  fi
+else
+  echo "nix: /mnt/user is not mounted; the root disk is checked on the next install with the array up"
 fi
 cd /
 rm -rf "$DL"
