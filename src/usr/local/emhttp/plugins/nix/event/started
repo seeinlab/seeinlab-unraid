@@ -1,5 +1,0 @@
-#!/bin/bash
-# Unraid runs this when the array has started. Fallback for the disks_mounted event: the same script, which
-# waits for the disks and starts the VM once (the flock makes a second run exit at once).
-export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"
-setsid nohup /usr/local/emhttp/plugins/nix/scripts/nix-autostart.sh >> /var/log/nix-autostart.log 2>&1 < /dev/null &

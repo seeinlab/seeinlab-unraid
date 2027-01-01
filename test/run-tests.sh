@@ -65,28 +65,28 @@ check "T4a guest process is gone after stop" bash -c "! kill -0 $fake_ch 2>/dev/
 check "T4b stop waited about STOP_TIMEOUT, then forced" bash -c "[ $took -ge 3 ] && grep -q forcing '$work/down.out'"
 check "T4c pid files cleared" test ! -e "$rundir/ch.pid"
 
-# T5 autostart: off by default, starts only when enabled, and waits for the array to be up
-mkdir -p "$work/home/bin"
+# T5 the disks_mounted hook starts the VM in the background only when AUTOSTART=yes and no VM is running
+mkdir -p "$work/home/bin" "$work/run"
 cat > "$work/home/bin/nix-up.sh" <<'UP'
 #!/usr/bin/env bash
 touch "$(dirname "$0")/../started.marker"
 UP
 chmod +x "$work/home/bin/nix-up.sh"
-AS="$root/usr/local/emhttp/plugins/nix/scripts/nix-autostart.sh"
-printf 'BIN=%s\nRUN=%s\nLOG=%s\nAUTOSTART=no\n' "$work/home/bin" "$work/run" "$work/home/log" > "$work/nix.cfg"
-NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD=true bash "$AS"
-sleep 1; check "T5a autostart off: nothing started" test ! -e "$work/home/started.marker"
-printf 'BIN=%s\nRUN=%s\nLOG=%s\nAUTOSTART=yes\n' "$work/home/bin" "$work/run" "$work/home/log" > "$work/nix.cfg"
-NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD=true bash "$AS"
-check "T5b autostart on, array up: VM start launched" test -e "$work/home/started.marker"
-# the array comes up 3 s after the event: the start waits, then runs once
-rm -f "$work/home/started.marker"; flag=$work/array.up
-(sleep 3; touch "$flag") & NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD="test -f $flag" bash "$AS"
-check "T5c array comes up late: start waits, then runs" test -e "$work/home/started.marker"
-# the array never comes up: no start, and the log says so
-rm -f "$work/home/started.marker" "$flag"
-NIX_CFG=$work/nix.cfg NIX_AUTOSTART_LOG=$work/autostart.log NIX_ARRAY_CMD="test -f $flag" NIX_ARRAY_WAIT=3 bash "$AS"
-check "T5d array never up: no start, logged" bash -c "[ ! -e '$work/home/started.marker' ] && grep -q 'disks not up' '$work/autostart.log'"
+HOOK="$root/usr/local/emhttp/plugins/nix/event/disks_mounted"
+hook() { NIX_CFG=$work/nix.cfg NIX_EVENT_LOG_DIR=$work/ev NIX_UP=$work/home/bin/nix-up.sh bash "$HOOK"; }
+printf 'BIN=%s\nRUN=%s\nAUTOSTART=no\n' "$work/home/bin" "$work/run" > "$work/nix.cfg"
+hook; sleep 1
+check "T5a autostart off: nothing started" test ! -e "$work/home/started.marker"
+printf 'BIN=%s\nRUN=%s\nAUTOSTART=yes\n' "$work/home/bin" "$work/run" > "$work/nix.cfg"
+hook; sleep 2
+check "T5b autostart on: VM start launched" test -e "$work/home/started.marker"
+rm -f "$work/home/started.marker"; sleep 300 & vm=$!; echo "$vm" > "$work/run/ch.pid"
+hook; sleep 2
+check "T5c VM already running: not started again" test ! -e "$work/home/started.marker"
+kill "$vm" 2>/dev/null; rm -f "$work/run/ch.pid"
+# nix-up fails closed while /mnt/user is not mounted (the test machine has no array)
+out=$(NIX_CFG=$work/nix.cfg bash "$root/usr/local/emhttp/plugins/nix/scripts/nix-up.sh" 2>&1); rc=$?
+check "T5d nix-up refuses while /mnt/user is not mounted" bash -c "[ $rc -ne 0 ] && grep -q 'not mounted' <<< '$out'"
 
 # T6 remove keeps the flash config and the share
 ROOT=$root bash "$root/usr/local/emhttp/plugins/nix/scripts/remove.sh" >/dev/null 2>&1

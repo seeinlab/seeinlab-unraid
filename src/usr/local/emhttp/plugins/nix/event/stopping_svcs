@@ -1,18 +1,16 @@
 #!/bin/bash
-# Unraid runs this before it stops services and unmounts the array. Stop the VM, bounded to 85 s so the
-# array stop cannot hang (emhttpd waits for this hook). If the bound is hit, the recorded Cloud Hypervisor
-# pid is killed: CH runs under setsid, so the timeout alone does not reach it.
+# Unraid event: services stopping before the array goes down. Synchronous but bounded (timeout 90), so the
+# array unmount cannot hang. A failure is logged and blocks the stop; the VM is not force-killed here.
 export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"
 CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
 [ -f "$CFG" ] || exit 0
 . "$CFG"
-LOGF="${NIX_LOG:-/var/log/nix-stop.log}"
-timeout 85 "$BIN/nix-down.sh" >> "$LOGF" 2>&1
-rc=$?
-if [ "$rc" -ne 0 ]; then
-  pid=$(cat "${RUN:-/var/run/nix}/ch.pid" 2>/dev/null || true)
-  [ -n "$pid" ] && kill -KILL "$pid" 2>/dev/null
-  echo "$(date -Is) stopping_svcs: nix-down rc=$rc, killed ch pid ${pid:-none}" >> "$LOGF"
-  logger -t nix "stop bound hit (rc=$rc): CH killed"
+# Test suites only: where the log goes.
+LOG_DIR=${NIX_EVENT_LOG_DIR:-/var/log/nix}
+mkdir -p "$LOG_DIR"
+# Bound the VM wait below this hook's 90 s timeout, so a slow guest ends in nix-down's own logged failure.
+export STOP_TIMEOUT=60
+if ! timeout 90 "$BIN/nix-down.sh" </dev/null >>"$LOG_DIR/stopping_svcs.log" 2>&1; then
+  logger -t nix "stop blocked: see $LOG_DIR/stopping_svcs.log"
+  exit 1
 fi
-exit 0

@@ -4,6 +4,8 @@ export PATH="/usr/local/sbin:/usr/local/bin:${PATH:-/usr/bin:/bin}"  # emhttpd h
 # Order: NAT, virtiofsd (state share), Cloud Hypervisor (guest), vsock dispatcher listener.
 set -euo pipefail
 . "${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}"
+# Fail closed: the VM lives on /mnt/user, so it never starts before the shares are mounted.
+mountpoint -q /mnt/user || { echo "nix up: /mnt/user is not mounted; not starting"; exit 1; }
 
 mkdir -p "$RUN" "$LOG" "$STATE"
 # One start at a time: a second start (button, array event, cron) fails at once instead of racing the first.
