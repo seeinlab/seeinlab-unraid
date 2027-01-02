@@ -123,5 +123,17 @@ skip=$work/skip.log; rm -f "$skip"
 env -u NIX_MNT NIX_CFG=$work/nix.cfg NIX_SKIP_LOG=$skip MIRROR=$work/never/nix.git REPO_SYNC_LOG=$work/sync2.log bash "$script" > "$work/out20" 2>&1; rc20=$?
 [ "$rc20" = 0 ] && grep -q "sync skipped" "$skip" && [ ! -e "$work/never" ] && ok "S20 array down: sync skipped, nothing created" || bad "S20 array down guard"
 
+# S21 a branch with "/" in its name syncs, and its fast-path stamp is written
+git -C "$up" branch -q feat/x main
+mkcfg "file://$up" feat/x ""; run
+[ "$(rc)" = 0 ] && ls "$work/home/state/comin/" -a | grep -q "last-sync-feat_x" && ok "S21 branch with slash: synced, stamp written" || bad "S21 branch with slash"
+
+# S22 the mirror moved by another branch: the next sync of main brings it back (no stale fast path)
+mkcfg "file://$up" main ""; run; m_main=$(main_of)
+git -C "$up" checkout -q feat/x && echo fx > "$up/g" && git -C "$up" add g && git -C "$up" commit -qm fx && git -C "$up" checkout -q main
+mkcfg "file://$up" feat/x ""; run
+mkcfg "file://$up" main ""; run
+[ "$(rc)" = 0 ] && [ "$(main_of)" = "$(git -C "$up" rev-parse main)" ] && [ "$(main_of)" != "$(git -C "$up" rev-parse feat/x)" ] && ok "S22 mirror moved by another branch: main is restored" || bad "S22 stale fast path"
+
 echo "---"; echo "passed: $pass  failed: $fail"
 [ "$fail" -eq 0 ]

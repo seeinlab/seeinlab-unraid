@@ -72,9 +72,11 @@ esac
 
 before=$(git --git-dir="$MIRROR" rev-parse -q --verify main 2>/dev/null || echo none)
 # Fast path: the remote branch has not moved since the last good sync, so there is nothing to fetch or split.
-stamp="$(dirname "$MIRROR")/.last-sync-$branch-${subdir:-root}"
+# A branch name may contain "/" (test/x): keep it out of the file name.
+stamp="$(dirname "$MIRROR")/.last-sync-${branch//\//_}-${subdir:-root}"
 remote_sha=$(timeout 60 git ls-remote "$REPO_URL" "refs/heads/$branch" 2>>"$LOGF" | cut -f1)
-if [ -n "$remote_sha" ] && [ "$before" != none ] && [ "$(cat "$stamp" 2>/dev/null)" = "$remote_sha" ]; then
+# The stamp holds the remote sha and the mirror main it produced: the mirror may have moved since (another branch).
+if [ -n "$remote_sha" ] && [ "$before" != none ] && [ "$(cat "$stamp" 2>/dev/null)" = "$remote_sha $before" ]; then
   log "repo-sync: unchanged ($branch at ${remote_sha:0:7}), mirror main ${before:0:7}"
   exit 0
 fi
@@ -95,7 +97,7 @@ fi
 git -C "$src" update-ref refs/heads/out "$target"
 if git --git-dir="$MIRROR" fetch -q --no-tags --force "$src" "+refs/heads/out:refs/heads/main" 2>>"$LOGF"; then
   after=$(git --git-dir="$MIRROR" rev-parse main)
-  [ -n "$remote_sha" ] && echo "$remote_sha" > "$stamp"
+  [ -n "$remote_sha" ] && echo "$remote_sha $after" > "$stamp"
   log "repo-sync: main $before -> $after ($REPO_URL $branch${subdir:+ folder $subdir})"
   exit 0
 fi
