@@ -9,6 +9,13 @@
 set -uo pipefail
 NIX_CFG=${NIX_CFG:-/boot/config/plugins/nix/nix.cfg}
 . "$NIX_CFG"
+# Cron runs this every 10 minutes, also while the array is down. Never create folders or logs under
+# /mnt/user then: that writes onto the root filesystem under the share mount. Skip and log to /var/log.
+# NIX_MNT is the test override (the test machine has no array).
+if [ -z "${NIX_MNT:-}" ] && ! mountpoint -q /mnt/user; then
+  echo "$(date -Is) repo-sync: /mnt/user is not mounted, sync skipped" >> "${NIX_SKIP_LOG:-/var/log/nix-repo-sync.log}"
+  exit 0
+fi
 FLASH=$(dirname "$NIX_CFG")
 MIRROR=${MIRROR:-$NIX_HOME/mirror/nix.git}
 LOGF=${REPO_SYNC_LOG:-$LOG/repo-sync.log}

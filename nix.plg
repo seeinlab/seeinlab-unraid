@@ -2,10 +2,10 @@
 <!DOCTYPE PLUGIN [
   <!ENTITY name      "nix">
   <!ENTITY author    "seeinlab">
-  <!ENTITY version   "2026.12.57">
+  <!ENTITY version   "2026.12.58">
   <!-- Release assets. Each file is listed with its sha256 in SHA256SUMS. -->
   <!ENTITY base      "https://github.com/seeinlab/seeinlab-unraid/releases/download/v&version;">
-  <!ENTITY sha256    "de34954cc7692419fa0d66e0d09189e5ed6abc392e0465e0926dbd792e610cee">
+  <!ENTITY sha256    "de92f130b1da4377b76b83b0bd4a262aeb5a11b14b7eeecebd58626de18804d5">
   <!ENTITY flash     "/boot/config/plugins/&name;">
   <!ENTITY emhttp    "/usr/local/emhttp/plugins/&name;">
   <!ENTITY home      "/mnt/user/system/&name;">
@@ -22,6 +22,9 @@
 
 <CHANGES>
 <![CDATA[
+### 2026.12.58
+- Whole-repo mirror: the guest builds nixosConfigurations.unraid from the repo flake (REPO_SUBDIR is no longer used).
+- New guest root image: 8 GiB disk, kernel 6.18.44, built from the root flake.
 ### 2026.12.57
 - Repo sync: the fast path records the mirror main with the remote sha, so a mirror moved by another branch is restored. Branch names with "/" sync.
 ### 2026.12.56
